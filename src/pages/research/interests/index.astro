@@ -1,24 +1,36 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, getEntries } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { local } from '../../../lib/site-paths';
 import '../../../styles/research.css';
 const areas = (await getCollection('researchAreas')).sort((a, b) => a.data.order - b.data.order);
+const sections = await Promise.all(areas.map(async area => ({
+  area,
+  works: await Promise.all(area.data.contributions.map(async work => ({
+    work,
+    papers: await getEntries(work.relatedPublications),
+    demos: await getEntries(work.relatedDemos),
+  }))),
+})));
 ---
 <BaseLayout title="Research interests and summary" description="One-page summary of research interests: UTP and Circus, probabilistic semantics and verification, formal specification languages, graphical notations and security protocol verification.">
   <div class="research-area-heading">
     <a class="back-link" href={local('research/')}>← Research overview</a>
     <p class="eyebrow">Research · One-page summary</p>
     <h1 id="insresearch-interests-and-summaryins">Research interests and summary</h1>
-    <p>Formal verification, formal semantics, probabilistic programming languages, probabilistic model checking and theorem proving, model-based software engineering, cyber-physical systems, cryptographic security protocols and tool development.</p>
+    <p><span aria-hidden="true">🔑</span> Formal verification, formal semantics, probabilistic programming languages, probabilistic model checking and theorem proving, model-based software engineering, cyber-physical systems, cryptographic security protocols and tool development.</p>
+    <p class="muted"><span aria-hidden="true">🔆</span> highlights · <span aria-hidden="true">📚</span> publications · <span aria-hidden="true">🛠️</span> software & tools · <span aria-hidden="true">📒</span> examples · <span aria-hidden="true">🎬</span> demonstrations</p>
   </div>
   <nav class="anchor-nav" aria-label="Research interests">{areas.map(area => <a href={`#${area.id}`}>{area.data.shortTitle}</a>)}</nav>
-  {areas.map(area => <section class="section" id={area.id} aria-labelledby={`${area.id}-title`}>
+  {sections.map(({ area, works }) => <section class="section" id={area.id} aria-labelledby={`${area.id}-title`}>
     <div class="section-heading"><div><p class="eyebrow">Strand 0{area.data.order + 1}</p><h2 id={`${area.id}-title`}>{area.data.title}</h2><p>{area.data.summary}</p></div><a class="text-link" href={local(`research/${area.id}/`)}>Full detail →</a></div>
-    <ul class="research-interests">{area.data.contributions.map(work => <li>
+    <ul class="research-interests">{works.map(({ work, papers, demos }) => <li>
       <h3><a href={local(`research/${area.id}/#${work.id}`)}>{work.title}</a></h3>
-      <p>{work.summary}</p>
-      {work.resources.length > 0 && <p class="research-interest-links">{work.resources.map(resource => <a href={resource.url.startsWith('/') ? local(resource.url) : resource.url}>{resource.label}</a>)}</p>}
+      <p><span aria-hidden="true">🔆</span> {work.summary}</p>
+      {papers.length > 0 && <p class="research-interest-links"><span aria-hidden="true">📚</span>{papers.map(paper => <a href={local(`publications/#${paper.id}`)}>{paper.data.title}</a>)}</p>}
+      {work.resources.length > 0 && <p class="research-interest-links"><span aria-hidden="true">🛠️</span>{work.resources.map(resource => <a href={resource.url.startsWith('/') ? local(resource.url) : resource.url}>{resource.label}</a>)}</p>}
+      {work.examples.length > 0 && <p class="research-interest-links"><span aria-hidden="true">📒</span> {work.examples.join(' · ')}</p>}
+      {demos.length > 0 && <p class="research-interest-links"><span aria-hidden="true">🎬</span>{demos.map(demo => <a href={local(`tools/${demo.id}/`)}>{demo.data.title}</a>)}</p>}
     </li>)}</ul>
   </section>)}
 </BaseLayout>

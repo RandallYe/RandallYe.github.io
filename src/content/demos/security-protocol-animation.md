@@ -21,11 +21,14 @@ videoUrl: https://www.youtube.com/watch?v=8FO6KT6EMqM
 paperLinks:
   - label: Read the SEFM 2024 paper
     url: https://doi.org/10.1007/978-3-031-77382-2_3
+  - label: Read the latest paper (2026)
+    url: https://doi.org/10.1007/978-981-95-4213-0_1
 sourceLinks:
   - label: View Isabelle/HOL and animator source
     url: https://github.com/RandallYe/Animation_of_Security_Protocols
 relatedPublications:
   - security-protocol-animation
+  - physical-layer-security
 examplesHeading: Two protocol examples
 exampleLinks:
   - label: Needham–Schroeder public-key specification

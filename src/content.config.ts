@@ -140,4 +140,16 @@ const researchAreas = defineCollection({
     })).min(1),
   }),
 });
-export const collections = { demos, publications, posts, talks, projects, news, teaching, researchAreas };
+const researchProjects = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/research-projects' }),
+  schema: z.object({
+    slug,
+    title: z.string().min(1),
+    summary: z.string().min(1),
+    status: z.string().min(1),
+    repo: z.url().optional(),
+    resources: z.array(resource).default([]),
+    order: z.number().default(0),
+  }),
+});
+export const collections = { demos, publications, posts, talks, projects, news, teaching, researchAreas, researchProjects };

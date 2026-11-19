@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { local } from '../../lib/site-paths';
+const projects = (await getCollection('researchProjects')).sort((a, b) => a.data.order - b.data.order);
+---
+<BaseLayout title="Research Projects" description="Ongoing research projects by Kangfeng (Randall) Ye: a Circus model checker and a CSP process-tree formalisation in Agda.">
+  <div class="page-heading">
+    <p class="eyebrow">Work in progress</p>
+    <h1>Research Projects</h1>
+    <p>Ongoing research works, their aims, methods and progress.</p>
+  </div>
+  <div class="project-grid">
+    {projects.map(project => <article class="project-card">
+      <p class="eyebrow">{project.data.status}</p>
+      <h2><a href={local(`research-projects/${project.data.slug}/`)}>{project.data.title}</a></h2>
+      <p class="project-summary">{project.data.summary}</p>
+      <div class="project-links"><a class="text-link" href={local(`research-projects/${project.data.slug}/`)}>Project details →</a>{project.data.repo && <a class="button" href={project.data.repo}>Source repository <span aria-hidden="true">→</span></a>}{project.data.resources.map(resource => <a class="text-link" href={resource.url}>{resource.label} ↗</a>)}</div>
+    </article>)}
+  </div>
+</BaseLayout>
+<style>
+  .project-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 1.5rem; }
+  .project-card { display: flex; flex-direction: column; gap: .9rem; padding: 1.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--white); }
+  .project-card .eyebrow { margin-bottom: 0; }
+  .project-card h2 { margin: 0; font-size: 1.4rem; letter-spacing: -.03em; }
+  .project-card h2 a { color: var(--ink); text-decoration: none; }
+  .project-card h2 a:hover { color: var(--accent); }
+  .project-summary { margin: 0; color: var(--muted); }
+  .project-links { display: flex; flex-wrap: wrap; gap: .7rem 1.2rem; align-items: center; margin-top: auto; }
+</style>

@@ -1,0 +1,26 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ResourceLinks from '../../components/ResourceLinks.astro';
+import { local } from '../../lib/site-paths';
+export const getStaticPaths = (async () => (await getCollection('researchProjects')).map(project => ({ params: { slug: project.data.slug }, props: { project } }))) satisfies GetStaticPaths;
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { project } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+const links = [
+  ...(data.repo ? [{ label: 'Source repository', url: data.repo }] : []),
+  ...data.resources,
+];
+---
+<BaseLayout title={data.title} description={data.summary}>
+  <a class="back-link" href={local('research-projects/')}>← Research Projects</a>
+  <div class="page-heading">
+    <p class="eyebrow">{data.status}</p>
+    <h1>{data.title}</h1>
+    <p>{data.summary}</p>
+  </div>
+  <section class="prose"><Content /></section>
+  {links.length > 0 && <section class="section" id="resources"><h2>Resources</h2><ResourceLinks links={links} /></section>}
+</BaseLayout>
