@@ -13,7 +13,7 @@ import publications from '../data/publications.json';
 import { local } from '../lib/site-paths';
 const demos = (await getCollection('demos', ({ data }) => data.featured)).sort((a, b) => a.data.order - b.data.order);
 const news = (await getCollection('news')).sort((a, b) => b.data.date.localeCompare(a.data.date)).slice(0, 3);
-const selectedIds = ['circus-model-checking', 'proburel', 'robochart-prism'];
+const selectedIds = ['physical-layer-security', 'proburel', 'robochart-prism', 'circus-model-checking'];
 const selected = selectedIds.flatMap(id => publications.filter(paper => paper.id === id));
 ---
 <BaseLayout title="Formal methods, from foundations to tools" description="Kangfeng (Randall) Ye researches UTP and Circus, modelling state-rich concurrent systems, refinement checking and probabilistic verification.">

@@ -7,7 +7,7 @@ import '../../styles/research.css';
 const areas = (await getCollection('researchAreas')).sort((a, b) => a.data.order - b.data.order);
 const projects = await getCollection('projects');
 const selected = await Promise.all([
-  { title: 'UTP & Circus', paper: 'circus-model-checking', venue: 'Formal Aspects of Computing', demo: null, notation: 'P ⊑ Q', path: 'concurrency/#circus', summary: 'Modelling state-rich concurrent systems and verifying them through refinement checking.' },
+  { title: 'UTP & Circus', paper: 'circus-model-checking', venue: 'Software Tools for Technology Transfer', demo: null, notation: 'P ⊑ Q', path: 'concurrency/#circus', summary: 'Modelling state-rich concurrent systems and verifying them through refinement checking.' },
   { title: 'ProbURel', paper: 'proburel', venue: 'Theoretical Computer Science', demo: 'probabilistic-relations', notation: 'ℙ(X)', path: 'semantics/#proburel', summary: 'Extending relational reasoning to uncertainty, learning and probabilistic programs.' },
   { title: 'RoboChart & PRISM', paper: 'robochart-prism', venue: 'Software and Systems Modeling', demo: 'robochart-prism', notation: 'P ∥ Q', path: 'probability/#robochart-prism', summary: 'From robotic state machines to automated probabilistic verification and quantitative properties.' },
 ].map(async work => ({ ...work, publication: await getEntry('publications', work.paper), demonstration: work.demo ? await getEntry('demos', work.demo) : undefined })));

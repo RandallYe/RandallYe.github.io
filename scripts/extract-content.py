@@ -35,7 +35,11 @@ assert len(pubs)==20,len(pubs)
 # Refresh source metadata while retaining canonical IDs and migrated resources.
 existing_path = root / 'src/data/publications.json'
 existing = {record['url']: record for record in json.loads(existing_path.read_text())} if existing_path.exists() else {}
-pubs = [{**existing.get(record['url'], {}), **record} for record in pubs]
+# Fields named in a record's curatedFields (e.g. a newer accepted title) override the source.
+def merge(record):
+    old = existing.get(record['url'], {})
+    return {**old, **record, **{key: old[key] for key in old.get('curatedFields', [])}}
+pubs = [merge(record) for record in pubs]
 (root/'src/data/publications.json').write_text(json.dumps(pubs,indent=2,ensure_ascii=False)+'\n')
 class Inventory(HTMLParser):
     def __init__(self):super().__init__();self.links=[];self.ids=[]

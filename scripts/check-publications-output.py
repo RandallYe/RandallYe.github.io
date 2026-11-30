@@ -2,6 +2,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 import os
+import re
 
 ROOT = Path(__file__).resolve().parents[1] / 'dist'
 BASE = '/' + os.environ.get('ASTRO_BASE', '/').strip('/')
@@ -34,4 +35,12 @@ assert BASE + 'old_entry/publication/ye-2020/ye-2020.bib' in page.links
 assert 'https://arxiv.org/abs/2410.00676' in page.links
 assert 'https://arxiv.org/abs/2411.03943' in page.links
 assert 'control-law-diagrams-technical-report' not in page.ids
-print(f'Publication checks passed at {BASE}: nine source-backed abstracts, 17 BibTeX links, identified preprints and 2018 companion.')
+assert BASE + 'downloads/bibtex/ye2026qanad.bib' in page.links
+html = path.read_text()
+own = re.findall(r'<strong[^>]*>K\. Ye</strong>', html)
+assert len(own) == 20, len(own)
+for raw in ('>en, ', 'issn:', 'isbn:', 'visited on', '>Formal proofs (published)<', '>Conference Proceedings<'):
+    assert raw not in html, raw
+home = (ROOT / 'index.html').read_text()
+assert home.find('id="physical-layer-security"') != -1 and home.find('id="physical-layer-security"') < home.find('id="circus-model-checking"')
+print(f'Publication checks passed at {BASE}: nine source-backed abstracts, 17 BibTeX links, identified preprints, 2018 companion, clean citations and highlighted authorship.')

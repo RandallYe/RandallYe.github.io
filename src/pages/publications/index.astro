@@ -3,12 +3,25 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PublicationEntry from '../../components/PublicationEntry.astro';
 import publications from '../../data/publications.json';
 import { local } from '../../lib/site-paths';
-const groups = [...new Set(publications.map(paper => paper.group))];
+// Source group names (from the GitHub bibliography) → visitor-facing headings, in display order.
+// Anchor ids still derive from the source names so existing deep links keep working.
+const groupLabels = new Map([
+  ['Journal article', 'Journal articles'],
+  ['Conference Proceedings', 'Conference papers'],
+  ['Formal proofs (published)', 'Mechanised proofs'],
+  ['Books and Chapters', 'Book chapters'],
+  ['PhD Thesis', 'PhD thesis'],
+  ['Preprints', 'Preprints'],
+]);
+const unknown = publications.filter(paper => !groupLabels.has(paper.group));
+if (unknown.length) throw new Error(`Unlabelled publication groups: ${unknown.map(paper => paper.group).join(', ')}`);
+const groups = [...groupLabels.keys()].filter(group => publications.some(paper => paper.group === group));
 const id = (group: string) => group.toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$/, '');
+const papersIn = (group: string) => publications.filter(paper => paper.group === group).sort((a, b) => b.year - a.year);
 ---
 <BaseLayout title="Publications" description="The full publication record of Kangfeng (Randall) Ye: journals, conference papers, formal proofs, chapters, thesis and preprints.">
   <div class="page-heading"><p class="eyebrow">Scholarly record</p><h1>Publications</h1><p>Journal articles, conference papers and mechanised proofs.</p></div>
-  <nav class="anchor-nav" aria-label="Publication categories">{groups.map(group => <a href={`#${id(group)}`}>{group}</a>)}</nav>
-  {groups.map(group => <section class="section" id={id(group)}><h2>{group}</h2>{publications.filter(paper => paper.group === group).map(paper => <PublicationEntry {...paper} />)}</section>)}
+  <nav class="anchor-nav" aria-label="Publication categories">{groups.map(group => <a href={`#${id(group)}`}>{groupLabels.get(group)}</a>)}</nav>
+  {groups.map(group => <section class="section" id={id(group)}><h2>{groupLabels.get(group)}</h2>{papersIn(group).map(paper => <PublicationEntry {...paper} />)}</section>)}
   <p class="muted">Dates follow the original bibliography; conference years and publication years can differ. <a href={local('legacy/#publications')}>Original bibliography</a>.</p>
 </BaseLayout>

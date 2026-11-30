@@ -49,7 +49,9 @@ test('available abstracts, BibTeX files and preprints are attached to their cano
     }
   }
   assert.equal(records.filter(record => record.abstract).length, 9);
-  for (const file of manifest) assert.ok(linkedBib.has(file.path), `unlinked BibTeX source: ${file.path}`);
+  // Preserved but deliberately unlinked: superseded by the camera-ready arXiv v2 of the accepted SoSyM paper.
+  const superseded = new Set(['publication/ye-2024-quantitative/cite.bib']);
+  for (const file of manifest) assert.ok(linkedBib.has(file.path) || superseded.has(file.path), `unlinked BibTeX source: ${file.path}`);
   assert.ok(records.find(record => record.id === 'security-protocol-animation').resources.some(resource => resource.url === 'https://arxiv.org/abs/2410.00676'));
   assert.ok(records.find(record => record.id === 'oran-energy-availability').resources.some(resource => resource.url === 'https://arxiv.org/abs/2411.03943'));
 });

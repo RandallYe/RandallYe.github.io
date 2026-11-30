@@ -213,13 +213,17 @@
     "eventEndDate": null
   },
   {
-    "id": "2026-11-14-sosym-paper-accepted",
+    "id": "2026-11-12-sosym-paper-accepted",
     "date": "2026-11-12",
-    "title": "Quantitative Analysis and Synthesis paper accepted by SoSyM",
-    "summary": "Our paper (QANAD: A Model-Driven Framework for Quantitative Analysis and Synthesis of Activity Diagrams vis Probabilistic Model Checking\") is accepted by the journal of Software and Systems Modelling today.",
+    "title": "QANAD paper accepted by Software and Systems Modeling",
+    "summary": "Our paper “QANAD: A Model-Driven Framework for Quantitative Analysis and Synthesis of Activity Diagrams via Probabilistic Model Checking” has been accepted by the journal Software and Systems Modeling (SoSyM).",
     "resources": [
       {
-        "label": "Early version",
+        "label": "Publication record",
+        "url": "/publications/#quantitative-activity-diagrams"
+      },
+      {
+        "label": "Camera-ready version (arXiv)",
         "url": "https://arxiv.org/abs/2403.00169"
       }
     ],

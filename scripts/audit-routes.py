@@ -136,12 +136,14 @@ def verify_build(report):
     for file in read('docs/old-entry-assets.json')['files']:
         if Path(file['path']).suffix not in {'.pdf', '.mp4', '.bib', '.zip', '.csp'}:
             continue
-        if file['path'] == 'uploads/CV-KangfengYe.pdf':
-            continue  # Preservation only; About promotes the current CV.
+        # Preservation only: About promotes the current CV, and the QANAD preprint
+        # BibTeX is superseded by the camera-ready arXiv v2 of the accepted paper.
+        if file['path'] in {'uploads/CV-KangfengYe.pdf', 'publication/ye-2024-quantitative/cite.bib'}:
+            continue
         assert base + file['publicPath'] in links, f'Unlinked preserved download: {file["path"]}'
         downloads += 1
     print(f'Route coverage passes at {base}: 70 canonical aliases, 9 excluded examples, 5 excluded posts; all 84 pages accounted for.')
-    print(f'{downloads} preserved downloads are linked; the superseded CV is retained for preservation only.')
+    print(f'{downloads} preserved downloads are linked; the superseded CV and QANAD preprint BibTeX are retained for preservation only.')
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)

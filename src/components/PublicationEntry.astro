@@ -4,7 +4,8 @@ interface Props {
   id: string;
   title: string;
   authors: string;
-  venue: string;
+  citation: string;
+  doi?: string;
   year: number;
   url: string;
   abstract?: string;
@@ -12,23 +13,28 @@ interface Props {
   relatedDemos?: string[];
   compact?: boolean;
 }
-const { id, title, authors, venue, year, url, abstract, resources = [], relatedDemos = [], compact = false } = Astro.props;
+const { id, title, authors, citation, doi, year, url, abstract, resources = [], relatedDemos = [], compact = false } = Astro.props;
 const links = [
   ...resources,
   ...relatedDemos.map(slug => ({ label: 'Watch related demonstration', url: `/tools/${slug}/` })),
 ];
+// Split around the site owner's name so it can be emphasised in the author list.
+const authorParts = authors.split(/\b(K\. Ye)\b/);
 ---
 <article class="publication" id={id}>
   <span class="publication-year">{year}</span>
   <div>
     <h3><a href={url}>{title}</a></h3>
-    <p>{authors}</p><p class="muted">{venue}</p>
+    <p class="publication-authors">{authorParts.map(part => part === 'K. Ye' ? <strong>{part}</strong> : part)}</p>
+    <p class="muted">{citation}{doi && <> <a class="publication-doi" href={`https://doi.org/${doi}`}>doi:{doi}</a></>}</p>
     {!compact && abstract && <details class="publication-abstract"><summary>Abstract</summary><p>{abstract}</p></details>}
     {!compact && links.length > 0 && <ResourceLinks links={links} label={`Resources for ${title}`} />}
   </div>
   <a class="publication-arrow" href={url} aria-label={`Read ${title}`}><span aria-hidden="true">↗</span></a>
 </article>
 <style>
+  .publication-authors strong { color: var(--ink); font-weight: 650; }
+  .publication-doi { overflow-wrap: anywhere; }
   .publication-abstract { margin: .8rem 0; max-width: 76ch; }
   .publication-abstract summary { color: var(--accent); cursor: pointer; font-size: .9rem; font-weight: 600; }
   .publication-abstract p { color: var(--muted); font-size: .92rem; margin: .65rem 0; }

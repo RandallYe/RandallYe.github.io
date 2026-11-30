@@ -15,7 +15,12 @@ const publications = defineCollection({
     id: slug,
     title: z.string().min(1),
     authors: z.string().min(1),
+    // Raw citation tail from the GitHub bibliography, kept as provenance.
     venue: z.string().min(1),
+    // Curated, visitor-facing citation without ISSN/ISBN/DOI noise.
+    citation: z.string().min(1),
+    doi: z.string().regex(/^10\.\d{4,9}\/\S+$/).optional(),
+    curatedFields: z.array(z.enum(['title', 'year', 'group'])).optional(),
     year: z.number().int().min(1900),
     url: z.url(),
     group: z.string(),

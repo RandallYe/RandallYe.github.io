@@ -35,7 +35,7 @@ BIB_SOURCES = {
     'robochart-animation-icfem': [('ye-2022', 'cite.bib', 'BibTeX')],
     'robochart-animation-jlamp': [('ye-2023-formally', 'cite.bib', 'BibTeX (preprint record)'), ('ye-2024100940', 'cite.bib', 'BibTeX')],
     'proburel': [('ye-2023-probabilistic', 'cite.bib', 'BibTeX (preprint record)')],
-    'quantitative-activity-diagrams': [('ye-2024-quantitative', 'cite.bib', 'BibTeX (preprint record)')],
+    # quantitative-activity-diagrams: the 2024 preprint BibTeX (old title) is superseded by the camera-ready arXiv v2.
     'state-rich-formalisms-thesis': [('ye-2016', 'ye-2016.bib', 'BibTeX')],
 }
 
