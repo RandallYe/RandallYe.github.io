@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="444" viewBox="0 0 760 444" role="img" aria-labelledby="title"><title id="title">From current strands to continuous assurance</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 4 L0 8" fill="none" stroke="#64748B" stroke-width="1.5" stroke-linejoin="round"/></marker><marker id="arrowTeal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 4 L0 8" fill="none" stroke="#287D78" stroke-width="1.5" stroke-linejoin="round"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/><path d="M380 92 L380 116" fill="none" stroke="#64748B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M132 116 L628 116" fill="none" stroke="#64748B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M132 116 L132 142" fill="none" stroke="#64748B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M380 116 L380 142" fill="none" stroke="#64748B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M628 116 L628 142" fill="none" stroke="#64748B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M132 216 L132 244" fill="none" stroke="#64748B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M380 216 L380 244" fill="none" stroke="#64748B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M628 216 L628 244" fill="none" stroke="#64748B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M132 244 L628 244" fill="none" stroke="#64748B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M380 244 L380 270" fill="none" stroke="#64748B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M380 336 L380 362" fill="none" stroke="#64748B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="140" y="24" width="480" height="68" rx="10" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5"/>
+<text x="380.0" y="53.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" fill="#334155">AI-assisted engineering</text>
+<text x="380.0" y="74.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#475569">Understanding, coding, proving and reporting</text>
+<rect x="24" y="142" width="216" height="74" rx="10" fill="#E8F0FD" stroke="#4169A8" stroke-width="1.5"/>
+<text x="132.0" y="174.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" fill="#334155">Formal model</text>
+<text x="132.0" y="195.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#475569">Network CSP</text>
+<rect x="272" y="142" width="216" height="74" rx="10" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5"/>
+<text x="380.0" y="174.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" fill="#334155">Implementation analysis</text>
+<text x="380.0" y="195.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#475569">Connection Manager</text>
+<rect x="520" y="142" width="216" height="74" rx="10" fill="#E3F3F1" stroke="#287D78" stroke-width="1.5"/>
+<text x="628.0" y="174.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" fill="#334155">Trace checking</text>
+<text x="628.0" y="195.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#475569">Replay checker</text>
+<rect x="24" y="270" width="712" height="66" rx="10" fill="#E8F0FD" stroke="#4169A8" stroke-width="1.5"/>
+<text x="380.0" y="298.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" fill="#334155">csp-ptree-agda</text>
+<text x="380.0" y="319.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#475569">Process trees, CSP semantics and mechanised reasoning</text>
+<rect x="140" y="362" width="480" height="58" rx="10" fill="#E3F3F1" stroke="#287D78" stroke-width="1.5"/>
+<text x="380.0" y="386.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" fill="#334155">Continuous software assurance</text>
+<text x="380.0" y="407.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#475569">Proofs, conformance tests and regression evidence</text></svg>

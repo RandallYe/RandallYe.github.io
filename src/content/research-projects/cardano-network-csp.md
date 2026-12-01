@@ -10,6 +10,8 @@ resources:
     url: https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/cardano_network_CSP_model/src/Network_CSP_Model/README.md
   - label: What is modelled and proved per mini-protocol
     url: https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/cardano_network_CSP_model/src/Network_CSP_Model/Cardano_network/mini-protocols.md
+  - label: "Related post: AI and Formal Methods"
+    url: /posts/ai-formal-software-engineering/
 order: 2
 ---
 

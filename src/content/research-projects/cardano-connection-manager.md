@@ -10,6 +10,8 @@ resources:
     url: https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/connection_manager/src/Network_CSP_Model/ConnectionManagement/CM_Summary.md
   - label: Model README
     url: https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/connection_manager/src/Network_CSP_Model/ConnectionManagement/README.md
+  - label: "Related post: AI and Formal Methods"
+    url: /posts/ai-formal-software-engineering/
 order: 4
 ---
 

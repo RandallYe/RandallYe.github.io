@@ -9,6 +9,8 @@ repo: https://github.com/input-output-hk/csp-ptree-agda
 resources:
   - label: README
     url: https://github.com/input-output-hk/csp-ptree-agda/blob/main/README.md
+  - label: "Related post: AI and Formal Methods"
+    url: /posts/ai-formal-software-engineering/
 order: 1
 ---
 

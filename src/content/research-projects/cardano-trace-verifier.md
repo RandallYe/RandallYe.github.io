@@ -10,6 +10,8 @@ resources:
     url: https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/trace_replay_checker/src/Network_CSP_Model/Cardano_network/Replay/README.md
   - label: Usage guide
     url: https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/trace_replay_checker/src/Network_CSP_Model/Cardano_network/Replay/USAGE.md
+  - label: "Related post: AI and Formal Methods"
+    url: /posts/ai-formal-software-engineering/
 order: 3
 ---
 

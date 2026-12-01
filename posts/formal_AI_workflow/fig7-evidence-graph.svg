@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="650" viewBox="0 0 760 650" role="img" aria-labelledby="title"><title id="title">Persistent assurance evidence graph</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 4 L0 8" fill="none" stroke="#64748B" stroke-width="1.5" stroke-linejoin="round"/></marker><marker id="arrowTeal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 4 L0 8" fill="none" stroke="#287D78" stroke-width="1.5" stroke-linejoin="round"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/><path d="M380 90 L380 116" fill="none" stroke="#64748B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M380 182 L380 208" fill="none" stroke="#64748B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M194 208 L566 208" fill="none" stroke="#64748B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M194 208 L194 234" fill="none" stroke="#64748B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M566 208 L566 234" fill="none" stroke="#64748B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M566 300 L566 326" fill="none" stroke="#64748B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M566 392 L566 418" fill="none" stroke="#64748B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M194 300 L194 518 L380 518" fill="none" stroke="#64748B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M566 484 L566 518 L380 518" fill="none" stroke="#64748B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M380 518 L380 544" fill="none" stroke="#64748B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M566 149 L748 149 L748 359 L736 359" fill="none" stroke="#287D78" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#arrowTeal)"/>
+<rect x="194" y="24" width="372" height="66" rx="10" fill="#E8F0FD" stroke="#4169A8" stroke-width="1.5"/>
+<text x="380.0" y="52.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" fill="#334155">REQ-CM-001</text>
+<text x="380.0" y="73.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#475569">Requirement</text>
+<rect x="194" y="116" width="372" height="66" rx="10" fill="#E8F0FD" stroke="#4169A8" stroke-width="1.5"/>
+<text x="380.0" y="144.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" fill="#334155">PROP-CM-001</text>
+<text x="380.0" y="165.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#475569">Formal safety property</text>
+<rect x="24" y="234" width="340" height="66" rx="10" fill="#E3F3F1" stroke="#287D78" stroke-width="1.5"/>
+<text x="194.0" y="262.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" fill="#334155">PROOF-CM-001</text>
+<text x="194.0" y="283.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#475569">Agda proof</text>
+<rect x="396" y="234" width="340" height="66" rx="10" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5"/>
+<text x="566.0" y="262.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" fill="#334155">SOURCE-CM-001</text>
+<text x="566.0" y="283.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#475569">Pinned code location</text>
+<rect x="396" y="326" width="340" height="66" rx="10" fill="#E3F3F1" stroke="#287D78" stroke-width="1.5"/>
+<text x="566.0" y="354.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" fill="#334155">TEST-CM-001</text>
+<text x="566.0" y="375.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#475569">Simulation scenario</text>
+<rect x="396" y="418" width="340" height="66" rx="10" fill="#E3F3F1" stroke="#287D78" stroke-width="1.5"/>
+<text x="566.0" y="446.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" fill="#334155">TRACE-CM-001</text>
+<text x="566.0" y="467.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#475569">Execution and verdict</text>
+<rect x="194" y="544" width="372" height="78" rx="10" fill="#FFF2D8" stroke="#A97323" stroke-width="1.5"/>
+<text x="380.0" y="578.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" fill="#334155">REPORT-CM-001</text>
+<text x="380.0" y="599.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#475569">Assurance report and remaining obligations</text></svg>

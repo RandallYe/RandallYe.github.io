@@ -3,17 +3,22 @@ import { getCollection } from 'astro:content';
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { typesetArticle } from '../../lib/article-math';
+import { assertInternalRoutes, knownRoutes } from '../../lib/internal-routes';
+import { inlinePostFigures } from '../../lib/post-figures';
 import { local } from '../../lib/site-paths';
 export const getStaticPaths = (async () => (await getCollection('posts')).map(post => ({ params: { slug: post.id }, props: { post } }))) satisfies GetStaticPaths;
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { post } = Astro.props;
 const { data } = post;
-const body = (data.math ? typesetArticle(data.body) : data.body).replace(/(href|src)="(\/(?!\/)[^"#]+)"/g, (_match, attr: string, path: string) => `${attr}="${local(path.slice(1))}"`);
+// The review notice belongs to the archived Markov-chain notes only, not to every post with maths.
+const reviewNotice = post.id === 'steady-state-probabilities';
+assertInternalRoutes(data.body, await knownRoutes(), `posts/${post.id}`);
+const body = inlinePostFigures(data.math ? typesetArticle(data.body) : data.body).replace(/(href|src)="(\/(?!\/)[^"#]+)"/g, (_match, attr: string, path: string) => `${attr}="${local(path.slice(1))}"`);
 ---
 <BaseLayout title={data.title} description={data.summary}>
   <a class="back-link" href={local('posts/')}>← Posts</a>
   <div class="page-heading"><p class="eyebrow">{data.dateLabel ?? <>Technical notes · <time datetime={data.date}>{data.date}</time></>}</p><h1>{data.title}</h1><p>{data.summary}</p></div>
-  {data.math && <aside class="notice"><strong>Working notes — technical review</strong><p>These notes include unfinished examples and statements needing correction: sums of transition probabilities count expected visits rather than the probability of a visit; finite-step powers need not equal their limiting matrix exactly; return probabilities use first-return events. The displayed Markov-property condition should use non-negative time indices. Read the summary diagram with these qualifications.</p><p>For the displayed three-state example, exact arithmetic gives (P¹¹)₀₀ = 382205275/1019215872, rather than exactly 3/8. Further review of the distinctions between time averages and pointwise limits is needed.</p></aside>}
+  {reviewNotice && <aside class="notice"><strong>Working notes — technical review</strong><p>These notes include unfinished examples and statements needing correction: sums of transition probabilities count expected visits rather than the probability of a visit; finite-step powers need not equal their limiting matrix exactly; return probabilities use first-return events. The displayed Markov-property condition should use non-negative time indices. Read the summary diagram with these qualifications.</p><p>For the displayed three-state example, exact arithmetic gives (P¹¹)₀₀ = 382205275/1019215872, rather than exactly 3/8. Further review of the distinctions between time averages and pointwise limits is needed.</p></aside>}
   <article class="post-body" set:html={body} />
 </BaseLayout>
 <style>
@@ -23,8 +28,14 @@ const body = (data.math ? typesetArticle(data.body) : data.body).replace(/(href|
   .post-body :global(li) { margin-bottom: .4rem; }
   .post-body :global(figure) { margin: 2rem 0; }
   .post-body :global(img) { display: block; max-width: 100%; height: auto; background: white; border: 1px solid var(--line); border-radius: 5px; }
+  .post-body :global(.themed-figure) { border: 1px solid var(--line); border-radius: 5px; }
   .post-body :global(figcaption) { color: var(--muted); font-size: .85rem; margin-top: .6rem; }
   .post-body :global(blockquote) { margin-inline: 0; border-left: 3px solid var(--accent); padding-left: 1.2rem; }
   .post-body :global(math[display="block"]) { display: block; overflow-x: auto; max-width: 100%; padding: .8rem 0; }
   .post-body :global(math) { color: var(--ink); }
+  .post-body :global(pre) { overflow-x: auto; padding: 1rem; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); font-size: .85rem; line-height: 1.5; }
+  .post-body :global(pre code) { overflow-wrap: normal; }
+  .post-body :global(table) { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 1.5rem 0; font-size: .92rem; }
+  .post-body :global(th), .post-body :global(td) { padding: .5rem .75rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .post-body :global(td) { color: var(--muted); }
 </style>
