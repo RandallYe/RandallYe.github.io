@@ -152,6 +152,10 @@ const researchProjects = defineCollection({
     title: z.string().min(1),
     summary: z.string().min(1),
     status: z.string().min(1),
+    // Where the work happens, e.g. "IOG"; shown beside the status.
+    context: z.string().optional(),
+    // The lead entry, given full width on the homepage and the Ongoing work page.
+    featured: z.boolean().default(false),
     repo: z.url().optional(),
     resources: z.array(resource).default([]),
     order: z.number().default(0),

@@ -3,7 +3,7 @@ title: Work in a new project CHEDDAR
 date: 2024-02-01
 summary: Just started to work in a new project CHEDDAR with Poonam Yadav and Roberto Metere in formal verification of security protocols from Feb 1st 2024.
 resources:
-  - label: Project history
+  - label: Project page
     url: /research/projects/cheddar/
 provenance:
   - source: old_entry

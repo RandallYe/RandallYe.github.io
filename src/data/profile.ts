@@ -20,8 +20,8 @@ export const personJsonLd = (siteUrl: string, imageUrl: string) => ({
   image: imageUrl,
   identifier: { '@type': 'PropertyValue', propertyID: 'ORCID', value: orcid },
   jobTitle: 'Formal Methods Engineer',
-  worksFor: { '@type': 'Organization', name: 'IOHK', url: 'https://iohk.io/' },
+  worksFor: { '@type': 'Organization', name: 'IOG', url: 'https://iog.io/' },
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'University of York' },
-  knowsAbout: ['Formal methods', 'Unifying Theories of Programming', 'Circus', 'CSP', 'Refinement checking', 'Model checking', 'Theorem proving', 'Isabelle/HOL', 'Probabilistic verification'],
+  knowsAbout: ['Formal methods', 'Concurrent and distributed systems', 'Agda', 'Unifying Theories of Programming', 'Circus', 'CSP', 'Refinement checking', 'Model checking', 'Theorem proving', 'Isabelle/HOL', 'Probabilistic verification'],
   sameAs: Object.values(profiles).map(profile => profile.url),
 });

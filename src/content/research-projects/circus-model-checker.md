@@ -3,7 +3,7 @@ slug: circus-model-checker
 title: Circus Model Checking & Refinement
 summary: Model checking and refinement verification for Circus, the state-rich process algebra combining Z and CSP.
 status: In progress
-order: 1
+order: 5
 ---
 
 ## State of the art & contributions

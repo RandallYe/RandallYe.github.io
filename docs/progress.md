@@ -315,3 +315,23 @@ Validation: Astro check reports zero diagnostics; `npm test` passes. A new citat
 - **Tests.** `scripts/sitemap.test.mjs` adds unit tests for exclusion and XML escaping. `npm run check:metadata`, now part of `verify`, checks the built output at both bases: required files, base-correct sitemap and robots URLs, an absolute preview image and icons on every listed page, `noindex` on aliases, and the Person data and ORCID links.
 
 Validation: Astro check reports zero diagnostics; 20 tests pass; `npm run verify` passes at root and `/research-preview/` (104 pages, 1195 internal references, 0 errors). Not checked here: how social platforms render the preview, Google Rich Results validation, and Search Console sitemap submission (needs production deployment and approval).
+
+## IOG positioning, ongoing work and header portrait — 1 December 2026
+
+- **Current role.** The user reports that IOHK is now IOG (iog.io). The hero, career timeline and Person data now say IOG. The 24 November 2025 news item still says IOHK, because that was accurate when it was announced.
+- **Hero repositioned** around the user's description of their work: building and verifying formal models of concurrent and distributed systems; at IOG, mechanising CSP in Agda with process trees and using it to model and verify the Cardano peer-to-peer network (mini-protocols, a trace verifier for network logs, the connection manager's design and source code). UTP and Circus are presented as the research foundations. The homepage meta description matches, and the hero links to Ongoing work.
+- **Ongoing work.**
+  - Labels only; URLs unchanged. The nav label "Research Projects" is now "Ongoing work", and "Project history" is now "Projects" (Research page heading, back links, About link, two news resource labels). All 8 nav links are kept, as the user asked.
+  - The CSP mechanisation (`csp-ptree-agda`, which the user marked as the most important) is the featured lead entry: retitled “Mechanising CSP in Agda with Process Trees” and shown full width on the homepage and the Ongoing work page.
+  - Three new entries cover the user's public `agda-cardano-common` branches: the Cardano network and mini-protocol model, the trace verifier, and connection-manager verification. Their text is drawn from the branch READMEs (fetched 1 December 2026) and keeps those READMEs' stated limits: accepted log prefixes are not evidence of delivery, and the connection-manager results hold for the model, with no full model-to-Haskell refinement theorem.
+  - The schema gains optional `context` and `featured` fields. A shared `OngoingWork` component renders both pages, and the homepage now has an Ongoing work section after the hero. The Circus model checker moves to the end of the list.
+- **Header portrait.** `make-site-images.py` now also writes square face-crop avatars (96 and 144 px, about 3–6 KB) for the 48 px header at 2× and 3×, and a 480 px portrait used by the Person data and the one talk thumbnail. The header previously loaded the 3.4 MB original on every page. The original stays unchanged and remains the talk's recorded `thumbnailSource`. Regeneration is deterministic: existing icons and the card were byte-identical.
+- **Checks.** `check:metadata` now also asserts the small header portrait, that no page uses the original portrait, 8 nav links including Ongoing work, the IOG role, and the CSP entry leading the homepage section. The sitemap count rises to 34.
+
+Validation: Astro check reports zero diagnostics; 20 tests pass; `npm run verify` passes at root and `/research-preview/` (107 pages, 1280 internal references, 0 errors). External links to the IOG repositories returned HTTP 200 when fetched. No browser review was done. Changes are uncommitted.
+
+## Hero name size — 1 December 2026
+
+At the user's request, the hero name "Kangfeng (Randall) Ye" is smaller: `clamp(2rem, 3.6vw, 3.2rem)`, down from `clamp(2.6rem, 5vw, 4.6rem)`, with a 2rem mobile override. It now sits below the page-title scale (3.7rem maximum). Letter spacing is relaxed slightly to −0.045em to suit the smaller size. Build and link checks pass; reviewed statically only.
+
+Follow-up, same day: the name now stays on one line. The hero overrides the global `h1 span { display:block }` with `display:inline`, so "(Randall) Ye" no longer breaks onto its own line. Sizes are matched to the hero text column, taking the name as about 11.4em wide: `clamp(2rem, 3.6vw, 3rem)` for the two-column hero, and `clamp(1.45rem, 7.2vw, 2.4rem)` below 760px, which fits down to 320px screens. The earlier 400px override was removed: it came before the base rule at equal specificity, so it never applied. The widths are estimates and still need checking in a browser.

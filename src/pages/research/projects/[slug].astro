@@ -10,7 +10,7 @@ const { project: { data } } = Astro.props;
 const demos = await Promise.all(data.relatedDemos.map(demo => getEntry(demo)));
 ---
 <BaseLayout title={data.title} description={data.summary}>
-  <a class="back-link" href={local('research/#projects')}>← Research projects</a>
+  <a class="back-link" href={local('research/#projects')}>← Projects</a>
   <div class="page-heading"><p class="eyebrow">Project participation · {data.period}</p><h1>{data.title}</h1><p>{data.summary}</p></div>
   {data.detail && <section class="prose"><h2>Project overview</h2><p>{data.detail}</p></section>}
   <ResourceLinks links={data.resources} label="Project resources" />

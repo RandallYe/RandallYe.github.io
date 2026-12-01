@@ -128,8 +128,8 @@ for path, entry in entries.items():
     news.append(record);alias(path,'news/#'+slug,title)
 # Link short historical announcements to their canonical resources.
 links={
- '20240201-new-project-cheddar': ('Project history','/research/projects/cheddar/'),
- '20230627-new-project-sesame': ('Project history','/research/projects/sesame/'),
+ '20240201-new-project-cheddar': ('Project page','/research/projects/cheddar/'),
+ '20230627-new-project-sesame': ('Project page','/research/projects/sesame/'),
  '20221026-icfem2022-presentation': ('Presentation and recording','/talks/#icfem-2022-robochart-animation'),
  '20221027-models2022-presentation': ('Presentation and recording','/talks/#models-2022-probabilistic-robochart'),
  'accepted-paper-icfem2022': ('Paper and co-authors','/publications/#robochart-animation-icfem'),

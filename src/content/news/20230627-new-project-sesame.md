@@ -3,7 +3,7 @@ title: Work in a new project SESAME
 date: 2023-06-27
 summary: Just started to work in a new project SESAME with Simos Gerasimou in safety and security analysis of multiple robotic systems using probabilistic model checking from June 2023.
 resources:
-  - label: Project history
+  - label: Project page
     url: /research/projects/sesame/
 provenance:
   - source: old_entry

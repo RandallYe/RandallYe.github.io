@@ -710,9 +710,6 @@ h1 span {
   .research-grid {
     grid-template-columns:1fr;
   }
-  .hero h1 {
-    font-size:2.5rem;
-  }
   .wordmark small {
     display:none;
   }
@@ -895,8 +892,9 @@ body {
   background: radial-gradient(ellipse at 90% 40%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 65%);
   pointer-events: none;
 }
-.hero h1 { font-size: clamp(2.6rem, 5vw, 4.6rem); letter-spacing: -.055em; }
-.hero h1 span { font-family: Georgia, 'Times New Roman', serif; font-style: italic; letter-spacing: -.045em; }
+/* The name (about 11.4em wide) stays on one line: sizes fit the hero text column at each breakpoint. */
+.hero h1 { font-size: clamp(2rem, 3.6vw, 3rem); letter-spacing: -.045em; }
+.hero h1 span { display: inline; font-family: Georgia, 'Times New Roman', serif; font-style: italic; letter-spacing: -.045em; }
 .hero-aside { min-width: 0; }
 .button { border-radius: 5px; box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 20%, transparent); }
 .section-heading h2, .page-heading h1 { letter-spacing: -.045em; }
@@ -922,6 +920,7 @@ body {
 }
 @media(max-width:760px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-top: 2.8rem; }
+  .hero h1 { font-size: clamp(1.45rem, 7.2vw, 2.4rem); }
   .hero-aside { width: 100%; max-width: 430px; justify-self: center; }
   .hero::before { inset: 0; }
   .feature::before { font-size: 15rem; bottom: -5rem; }
@@ -932,7 +931,7 @@ body {
   width: 48px;
   height: 48px;
   object-fit: cover;
-  object-position: center 25%;
+  object-position: center;
   border-radius: 50%;
   border: 2px solid var(--line);
 }

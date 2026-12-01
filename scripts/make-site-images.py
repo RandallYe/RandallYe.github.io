@@ -1,7 +1,9 @@
 """Generate the favicon set and the link-preview (Open Graph) card.
 
 Run from the repository root: python3 scripts/make-site-images.py
-Outputs (committed): public/favicon.ico, public/apple-touch-icon.png, public/social-card.png.
+Outputs (committed): public/favicon.ico, public/apple-touch-icon.png, public/social-card.png,
+and small derivatives of the 3.4 MB original portrait: public/pics/me-avatar-{96,144}.jpg
+(square face crop for the 48 px header at 2x/3x) and public/pics/me-portrait-480.jpg.
 public/favicon.svg is hand-written and uses the same colours.
 """
 from pathlib import Path
@@ -30,6 +32,19 @@ def monogram(size):
     return image.resize((size, size), Image.LANCZOS)
 
 
+FACE_SQUARE = (495, 743, 2890, 3138)  # square crop around the face in pics/me.jpg (3303x4722)
+
+
+def portrait_derivatives():
+    original = Image.open(PUBLIC / 'pics/me.jpg').convert('RGB')
+    face = original.crop(FACE_SQUARE)
+    for size in (96, 144):
+        face.resize((size, size), Image.LANCZOS).save(PUBLIC / f'pics/me-avatar-{size}.jpg', quality=85, optimize=True, progressive=True)
+    width = 480
+    original.resize((width, round(original.height * width / original.width)), Image.LANCZOS).save(
+        PUBLIC / 'pics/me-portrait-480.jpg', quality=82, optimize=True, progressive=True)
+
+
 def social_card():
     width, height = 1200, 630
     card = Image.new('RGB', (width, height), PAPER)
@@ -37,7 +52,7 @@ def social_card():
     draw.rectangle((0, 0, 16, height), fill=ACCENT)
 
     # Portrait: square crop around the face, masked to a circle.
-    portrait = Image.open(PUBLIC / 'pics/me.jpg').convert('RGB').crop((495, 743, 2890, 3138))
+    portrait = Image.open(PUBLIC / 'pics/me.jpg').convert('RGB').crop(FACE_SQUARE)
     diameter = 360
     portrait = portrait.resize((diameter, diameter), Image.LANCZOS)
     mask = Image.new('L', (diameter * 4, diameter * 4), 0)
@@ -60,4 +75,5 @@ if __name__ == '__main__':
     monogram(180).convert('RGB').save(PUBLIC / 'apple-touch-icon.png', optimize=True)
     monogram(64).save(PUBLIC / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])
     social_card().save(PUBLIC / 'social-card.png', optimize=True)
-    print('Wrote favicon.ico, apple-touch-icon.png and social-card.png')
+    portrait_derivatives()
+    print('Wrote favicon.ico, apple-touch-icon.png, social-card.png and portrait derivatives')

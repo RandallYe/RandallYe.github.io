@@ -1,13 +1,15 @@
 ---
 slug: csp-agda-interaction-trees
-title: CSP Process Trees in Agda
-summary: A coinductive process-tree formalisation of CSP in Agda, from operators to failures-divergences.
+title: Mechanising CSP in Agda with Process Trees
+summary: A coinductive mechanisation of CSP in Agda based on process trees, an extension of interaction trees, covering operators and algebraic laws, failures-divergences refinement, bisimulation and LTL. It is the foundation of my Cardano network verification.
 status: In progress
+context: IOG
+featured: true
 repo: https://github.com/input-output-hk/csp-ptree-agda
 resources:
   - label: README
     url: https://github.com/input-output-hk/csp-ptree-agda/blob/main/README.md
-order: 2
+order: 1
 ---
 
 ## State of the art & contributions
@@ -43,13 +45,11 @@ A probabilistic extension of the process-tree model is planned.
 
 ### Cardano network modelling
 
-The same process-tree CSP model is applied to Cardano networking, developed across the `kangfeng/*` branches of [`agda-cardano-common`](https://github.com/input-output-hk/agda-cardano-common/branches):
+The library is the semantic basis for modelling and verifying the Cardano peer-to-peer network, developed on `kangfeng/*` branches of [`agda-cardano-common`](https://github.com/input-output-hk/agda-cardano-common):
 
-- a CSP model of the network Mux/Demux and its mini-protocols (ChainSync, BlockFetch, TxSubmission, KeepAlive, LeiosNotify, LeiosFetch);
-- BlockFetch refinement between abstract and network-level models, with bisimulation proofs;
-- four-node liveness analyses via CSP refinement;
-- a connection-manager analysis, an inbound-governor deadlock ("wedge") model, and Leios notify graceful-shutdown modelling;
-- a trace replay checker that validates model traces against the implementation.
+- [Cardano network and mini-protocol model](../cardano-network-csp/): the node-to-node mini-protocols, the network multiplexer and whole-network systems, with proofs of deadlock freedom, divergence freedom and refinement against specifications.
+- [Trace verifier for Cardano mini-protocols](../cardano-trace-verifier/): checks network logs against session specifications of the mini-protocols.
+- [Connection manager design and source verification](../cardano-connection-manager/): a source-derived model of connection management used to confirm design guarantees, report issues and suggest fixes.
 
 ### Security protocols
 
