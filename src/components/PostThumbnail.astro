@@ -1,9 +1,9 @@
 ---
 import { themedPostFigure } from '../lib/post-figures';
 import { local } from '../lib/site-paths';
-interface Props { src: string; alt: string; }
+interface Props { src?: string; alt?: string; }
 const { src, alt } = Astro.props;
 // Post SVG diagrams are inlined so they follow the theme toggle; other thumbnails stay images.
-const svg = themedPostFigure(src, alt, 'thumbnail');
+const svg = src && alt ? themedPostFigure(src, alt, 'thumbnail') : undefined;
 ---
-{svg ? <div class="visual-entry-image visual-entry-figure" set:html={svg} /> : <img class="visual-entry-image" src={local(src.slice(1))} alt={alt} loading="lazy" decoding="async" />}
+{!src ? null : svg ? <div class="visual-entry-image visual-entry-figure" set:html={svg} /> : <img class="visual-entry-image" src={local(src.slice(1))} alt={alt} loading="lazy" decoding="async" />}

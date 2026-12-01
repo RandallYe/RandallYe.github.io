@@ -1,22 +1,58 @@
-// Render the authored Markdown post on AI and formal methods into the validated posts data.
-// The source folder `posts/formal_AI_workflow/` is copied unchanged to `public/` so that the
-// recorded hash, the served Markdown and the SVG figures stay at stable, case-sensitive paths.
+// Render the authored Markdown posts into the validated posts data. Each source folder under
+// `posts/` is copied unchanged to `public/` so that the recorded hash, the served Markdown and
+// any SVG figures stay at stable, case-sensitive paths.
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { markdownToHtml } from 'satteri';
 
-export const POST_ID = 'ai-formal-software-engineering';
-export const SOURCE_DIR = 'posts/formal_AI_workflow/';
-export const SOURCE_PATH = `${SOURCE_DIR}ai-formal-software-engineering.md`;
-const ASSET_URL = `/${SOURCE_DIR}`;
 const root = new URL('../', import.meta.url);
+
+// Dates, labels and links are not in the Markdown sources; they were confirmed by the author.
+export const MARKDOWN_POSTS = [
+  {
+    id: 'ai-formal-software-engineering',
+    dir: 'posts/formal_AI_workflow/',
+    file: 'ai-formal-software-engineering.md',
+    date: '2026-12-01',
+    dateLabel: '1 December 2026',
+    math: true,
+    figures: 7,
+    thumbnail: { file: 'fig1-current-strands.svg', alt: 'Figure 1. From current strands to continuous assurance' },
+  },
+  {
+    id: 'qanad-review-timeline',
+    dir: 'posts/qanad_review_timeline/',
+    file: 'qanad-review-timeline.md',
+    date: '2026-12-01',
+    dateLabel: '1 December 2026',
+    // Published after the AI post on the same day, so it comes first in lists and on the homepage.
+    sameDayOrder: 1,
+    math: false,
+    figures: 0,
+    // The table under this heading becomes an ordered timeline; it stays the only copy of the dates.
+    timeline: 'the-timeline-at-a-glance',
+    // Co-authors are read from this publication's author list when the page is built.
+    publication: 'quantitative-activity-diagrams',
+    resources: [
+      { label: 'Camera-ready version (arXiv)', url: 'https://arxiv.org/abs/2403.00169' },
+      { label: 'Publication record', url: '/publications/#quantitative-activity-diagrams' },
+      { label: 'Acceptance news, 12 November 2026', url: '/news/#2026-11-12-sosym-paper-accepted' },
+      { label: 'First submission news, 29 February 2024', url: '/news/#20240229-submission-jss' },
+    ],
+    origin: {
+      path: 'ActivityDiagram2PRISM_manuscript/qanad-review-timeline.md',
+      sha256: '7506be5f313743b12439dff10cc84111a00ee4f8630b87fea7786aeefbcf6df4',
+      note: 'Edited for publication at the author\'s request: the guest editor is no longer named, per-reviewer and per-round attributions are removed, and the editor\'s decision is described in general terms.',
+    },
+  },
+];
 
 const slugify = text => text.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[#a-z0-9]+;/g, '')
   .replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-');
 
 // The source opens with a level-one title and an italic standfirst; they become the page
 // title and summary. Each figure image is followed by its italic "Figure N." caption.
-export function renderMarkdownPost(markdown, assetUrl = ASSET_URL) {
+export function renderMarkdownPost(markdown, assetUrl, { timeline } = {}) {
   const { html } = markdownToHtml(markdown);
   const header = html.match(/^<h1>([^<&]+)<\/h1>\n<p><em>([^<&]+)<\/em><\/p>\n/);
   if (!header) throw new Error('Expected a plain level-one title followed by an italic standfirst');
@@ -35,7 +71,54 @@ export function renderMarkdownPost(markdown, assetUrl = ASSET_URL) {
     ids.add(id);
     return `<h${level} id="${id}">${text}</h${level}>`;
   });
+  if (timeline) {
+    const heading = body.indexOf(`<h2 id="${timeline}">`);
+    const table = heading < 0 ? null : body.slice(heading).match(/^<h2[^>]*>[\s\S]*?<\/h2>\n(?:(?!<h2)[\s\S])*?(<table>[\s\S]*?<\/table>)/);
+    if (!table) throw new Error(`No table under the timeline heading #${timeline}`);
+    body = body.replace(table[1], timelineFromTable(table[1], timeline));
+  }
   return { title: header[1], summary: header[2], body, figures };
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const NONE = '—';
+
+// Parse a "29 Feb 2024" cell into an ISO date, rejecting impossible dates.
+export function isoDate(text) {
+  const match = text.match(/^(\d{1,2}) ([A-Z][a-z]{2}) (\d{4})$/);
+  const month = match ? MONTHS.indexOf(match[2]) : -1;
+  if (month < 0) return null;
+  const date = new Date(Date.UTC(Number(match[3]), month, Number(match[1])));
+  if (date.getUTCDate() !== Number(match[1])) return null;
+  return date.toISOString().slice(0, 10);
+}
+
+const cells = (row, tag) => [...row.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)<\\/${tag}>`, 'g'))].map(match => match[1].trim());
+
+// Turn a rendered Markdown table (first column: stage; date columns; an "Outcome" column) into an
+// ordered list. Each fact keeps its column header as a visible label, dates go into <time>, and
+// the outcome is text; colour only repeats it. Empty ("—") cells are left out.
+export function timelineFromTable(table, labelledBy) {
+  const headers = cells(table.match(/<thead>([\s\S]*?)<\/thead>/)[1], 'th');
+  const rows = [...table.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].slice(1).map(row => cells(row[1], 'td'));
+  const outcome = headers.indexOf('Outcome');
+  if (outcome < 1 || rows.some(row => row.length !== headers.length)) throw new Error('Timeline table needs a stage column and an Outcome column');
+  const dateColumns = headers.map((_header, column) => column > 0 && column !== outcome && rows.every(row => row[column] === NONE || isoDate(row[column])));
+  let previous = '';
+  const items = rows.map(row => {
+    const facts = headers.map((header, column) => {
+      if (column === 0 || row[column] === NONE) return '';
+      if (column === outcome) return `<div class="post-timeline-outcome"><dt>${header}</dt><dd>${row[column]}</dd></div>`;
+      if (!dateColumns[column]) return `<div><dt>${header}</dt><dd>${row[column]}</dd></div>`;
+      const iso = isoDate(row[column]);
+      if (iso < previous) throw new Error(`Timeline dates are out of order at ${row[0]}: ${row[column]}`);
+      previous = iso;
+      return `<div><dt>${header}</dt><dd><time datetime="${iso}">${row[column]}</time></dd></div>`;
+    }).join('');
+    const status = row[outcome].toLowerCase().replace(/[^a-z]+/g, '-');
+    return `<li class="post-timeline-item" data-outcome="${status}"><p class="post-timeline-stage">${row[0]}</p><dl class="post-timeline-facts">${facts}</dl></li>`;
+  });
+  return `<ol class="post-timeline" aria-labelledby="${labelledBy}">\n${items.join('\n')}\n</ol>`;
 }
 
 // Links to this site are written as root-relative route paths (e.g. `/research-projects/x/`);
@@ -54,32 +137,51 @@ export function routeExists(path) {
   return existsSync(new URL(`src/pages${path}index.astro`, root));
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const target = new URL(`public/${SOURCE_DIR}`, root);
-  mkdirSync(target, { recursive: true });
-  for (const name of readdirSync(new URL(SOURCE_DIR, root))) copyFileSync(new URL(`${SOURCE_DIR}${name}`, root), new URL(name, target));
-  const source = readFileSync(new URL(SOURCE_PATH, root));
-  const { title, summary, body, figures } = renderMarkdownPost(source.toString('utf8'));
-  if (figures !== 7) throw new Error(`Expected seven captioned figures, found ${figures}`);
-  for (const path of internalLinks(body)) if (!routeExists(path)) throw new Error(`Link to unknown route: ${path}`);
-  const postsFile = new URL('src/data/posts.json', root);
-  const posts = JSON.parse(readFileSync(postsFile, 'utf8')).filter(post => post.id !== POST_ID);
-  posts.push({
-    id: POST_ID,
+export function buildPostRecord(post) {
+  const sourcePath = `${post.dir}${post.file}`;
+  const source = readFileSync(new URL(sourcePath, root));
+  const { title, summary, body, figures } = renderMarkdownPost(source.toString('utf8'), `/${post.dir}`, post);
+  if (figures !== post.figures) throw new Error(`${post.id}: expected ${post.figures} captioned figures, found ${figures}`);
+  for (const path of [...internalLinks(body), ...internalLinks((post.resources ?? []).map(({ url }) => `href="${url}"`).join(''))]) {
+    if (!routeExists(path)) throw new Error(`${post.id}: link to unknown route ${path}`);
+  }
+  return {
+    id: post.id,
     title,
-    // The Markdown carries no date; the author confirmed it was written on 1 December 2026.
-    date: '2026-12-01',
-    dateLabel: '1 December 2026',
+    date: post.date,
+    dateLabel: post.dateLabel,
     summary,
-    math: true,
-    sourcePath: SOURCE_PATH,
+    ...(post.sameDayOrder !== undefined && { sameDayOrder: post.sameDayOrder }),
+    math: post.math,
+    sourcePath,
     sourceSha256: createHash('sha256').update(source).digest('hex'),
-    thumbnail: `${ASSET_URL}fig1-current-strands.svg`,
-    thumbnailAlt: 'Figure 1. From current strands to continuous assurance',
-    thumbnailSource: `${SOURCE_DIR}fig1-current-strands.svg`,
+    ...(post.thumbnail && {
+      thumbnail: `/${post.dir}${post.thumbnail.file}`,
+      thumbnailAlt: post.thumbnail.alt,
+      thumbnailSource: `${post.dir}${post.thumbnail.file}`,
+    }),
+    ...(post.publication && { publication: post.publication }),
+    ...(post.resources && { resources: post.resources }),
+    ...(post.origin && { origin: post.origin }),
     body,
-  });
-  posts.sort((a, b) => b.date.localeCompare(a.date));
+  };
+}
+
+// Newest first. Posts sharing a date are ordered by `sameDayOrder` (higher was published later,
+// default 0), then by id, so the order never depends on input order.
+export const newestFirst = (a, b) => b.date.localeCompare(a.date) || (b.sameDayOrder ?? 0) - (a.sameDayOrder ?? 0) || a.id.localeCompare(b.id);
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const postsFile = new URL('src/data/posts.json', root);
+  const ids = new Set(MARKDOWN_POSTS.map(post => post.id));
+  const posts = JSON.parse(readFileSync(postsFile, 'utf8')).filter(post => !ids.has(post.id));
+  for (const post of MARKDOWN_POSTS) {
+    const target = new URL(`public/${post.dir}`, root);
+    mkdirSync(target, { recursive: true });
+    for (const name of readdirSync(new URL(post.dir, root))) copyFileSync(new URL(`${post.dir}${name}`, root), new URL(name, target));
+    posts.push(buildPostRecord(post));
+  }
+  posts.sort(newestFirst);
   writeFileSync(postsFile, `${JSON.stringify(posts, null, 2)}\n`);
-  console.log(`Rendered ${POST_ID} with ${figures} figures into src/data/posts.json.`);
+  console.log(`Rendered ${MARKDOWN_POSTS.map(post => post.id).join(', ')} into src/data/posts.json.`);
 }

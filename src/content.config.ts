@@ -81,7 +81,20 @@ const demos = defineCollection({
 
 const posts = defineCollection({
   loader: file('./src/data/posts.json'),
-  schema: z.object({ id: slug, title: z.string(), date: z.string(), dateLabel: z.string().optional(), summary: z.string(), math: z.boolean(), sourcePath: z.string(), sourceSha256: z.string(), thumbnail: resourceUrl, thumbnailAlt: z.string().min(1), thumbnailSource: z.string().min(1), body: z.string() }),
+  schema: z.object({
+    id: slug, title: z.string(), date: z.string(), dateLabel: z.string().optional(),
+    // Orders posts that share a date: higher was published later and comes first (default 0).
+    sameDayOrder: z.number().int().optional(),
+    summary: z.string(), math: z.boolean(), sourcePath: z.string(), sourceSha256: z.string(),
+    // A post without a figure of its own has no thumbnail; the three fields come together.
+    thumbnail: resourceUrl.optional(), thumbnailAlt: z.string().min(1).optional(), thumbnailSource: z.string().min(1).optional(),
+    // The paper a post is about; its author list supplies the post's co-authors.
+    publication: reference('publications').optional(),
+    resources: z.array(resource).default([]),
+    // Where an edited copy came from: the original's path and hash, and what was changed.
+    origin: z.object({ path: z.string().min(1), sha256: z.string().regex(/^[a-f0-9]{64}$/), note: z.string().min(1) }).optional(),
+    body: z.string(),
+  }).refine(post => [post.thumbnail, post.thumbnailAlt, post.thumbnailSource].every(field => field === undefined) || [post.thumbnail, post.thumbnailAlt, post.thumbnailSource].every(Boolean), { message: 'thumbnail, thumbnailAlt and thumbnailSource go together', path: ['thumbnail'] }),
 });
 const talks = defineCollection({
   loader: file('./src/data/talks.json'),

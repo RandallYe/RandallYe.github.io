@@ -32,11 +32,11 @@ assert len(listing.images) == 3 and len(listing.figures) == 1, 'expected one thu
 assert all(image.get('alt') and image.get('src', '').startswith(BASE) for image in listing.images)
 assert listing.figures[0].get('role') == 'img' and listing.figures[0].get('aria-label', '').startswith('Figure 1. ')
 assert not any('/posts/formal_AI_workflow/' in image.get('src', '') for image in listing.images)
-for slug in ['temporal-logic', 'steady-state-probabilities', 'sefm-datamod-report', 'ai-formal-software-engineering']:
+for slug in ['temporal-logic', 'steady-state-probabilities', 'sefm-datamod-report', 'ai-formal-software-engineering', 'qanad-review-timeline']:
     assert BASE + f'posts/{slug}/' in listing.links
     path = ROOT / f'posts/{slug}/index.html'
     page = Page(path)
-    assert (page.images or page.figures) and all(image.get('alt') for image in page.images)
+    assert (page.images or page.figures or slug == 'qanad-review-timeline') and all(image.get('alt') for image in page.images)
     assert len(page.ids) == len(set(page.ids)), f'{slug}: duplicate IDs'
     if slug == 'sefm-datamod-report':
         assert len(page.images) == 6
@@ -61,6 +61,18 @@ for slug in ['temporal-logic', 'steady-state-probabilities', 'sefm-datamod-repor
         assert [f'href="{BASE}{route}"' in reading for route in routes] == [True] * 5, 'further reading should link to Ongoing work at the configured base'
         assert all((ROOT / route / 'index.html').is_file() for route in routes)
         assert 'github.com' not in reading
+    if slug == 'qanad-review-timeline':
+        text = path.read_text()
+        timeline = text.split('<ol class="post-timeline" aria-labelledby="the-timeline-at-a-glance"', 1)[1].split('</ol>', 1)[0]
+        assert 'id="the-timeline-at-a-glance"' in text and '<table' not in text
+        assert timeline.count('<li class="post-timeline-item"') == 6 and timeline.count('<time datetime="') == 12
+        assert '<time datetime="2024-02-29">29 Feb 2024</time>' in timeline and '<time datetime="2026-11-12">12 Nov 2026</time>' in timeline
+        assert timeline.count('<dt>Outcome</dt>') == 6 and '<dd>Accepted</dd>' in timeline
+        assert 'With F. Yan and S. Gerasimou' in text and '1 December 2026' in text
+        for link in ['https://arxiv.org/abs/2403.00169', BASE + 'publications/#quantitative-activity-diagrams', BASE + 'news/#2026-11-12-sosym-paper-accepted', BASE + 'news/#20240229-submission-jss']:
+            assert link in page.links, link
+        for removed in ['Mirandola', 'Reviewer 1', 'Reviewer 2', 'Reviewer 3']:
+            assert removed not in text, removed
     if slug == 'steady-state-probabilities':
         assert page.math > 50, page.math
         assert 'Working notes — technical review' in path.read_text()
@@ -78,10 +90,17 @@ redirect = next((href for href in redirect_page.links if 'sefm-datamod-report' i
 assert redirect and urljoin(BASE + 'Posts/SEFM_DataMod/cheddar_updates.html', redirect) == BASE + 'posts/sefm-datamod-report/'
 latest = BASE + 'posts/ai-formal-software-engineering/'
 home = Page(ROOT / 'index.html')
-assert latest in home.links and BASE + 'posts/' in home.links, 'home page should feature the latest post'
-assert len(home.figures) == 1 and home.figures[0].get('aria-label') == 'Figure 1. From current strands to continuous assurance'
+home_text = (ROOT / 'index.html').read_text()
+assert BASE + 'posts/' in home.links and 'id="latest-post"' in home_text, 'home page should feature the latest post'
+# The QANAD post has no thumbnail, so the homepage card is text-only.
+assert len(home.figures) == 0 and 'visual-entry-text' in home_text.split('id="latest-post"', 1)[1].split('</section>', 1)[0]
 assert len(home.ids) == len(set(home.ids)), 'home: duplicate IDs'
 assert latest in Page(ROOT / 'news/index.html').links
+# Two posts share 1 December 2026; `sameDayOrder` puts QANAD first on the list and the homepage.
+qanad = BASE + 'posts/qanad-review-timeline/'
+assert qanad in home.links and latest not in home.links
+assert listing.links.index(qanad) < listing.links.index(latest)
+assert qanad in Page(ROOT / 'news/index.html').links and qanad in Page(ROOT / 'publications/index.html').links
 for project in ['csp-agda-interaction-trees', 'cardano-network-csp', 'cardano-trace-verifier', 'cardano-connection-manager']:
     assert latest in Page(ROOT / f'research-projects/{project}/index.html').links, project
-print(f'Post output checks passed at {BASE}: four posts, inline theme-aware SVG figures and thumbnails, latest-post home feature, Ongoing work further reading, news and ongoing-work links, original figures/references, native MathML and archive exclusions.')
+print(f'Post output checks passed at {BASE}: five posts, the QANAD timeline and its links, inline theme-aware SVG figures and thumbnails, QANAD as the homepage latest post, Ongoing work further reading, news and ongoing-work links, original figures/references, native MathML and archive exclusions.')

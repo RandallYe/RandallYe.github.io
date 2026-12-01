@@ -7,5 +7,7 @@ resources:
     url: /publications/#quantitative-activity-diagrams
   - label: Camera-ready version (arXiv)
     url: https://arxiv.org/abs/2403.00169
+  - label: "Related post: the revision history of QANAD"
+    url: /posts/qanad-review-timeline/
 provenance:
 ---

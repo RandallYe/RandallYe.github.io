@@ -29,7 +29,10 @@ test('old publication aliases consolidate into unique current records', () => {
   for (const record of records) {
     for (const resource of record.resources || []) {
       assert.ok(!resource.url.includes('doi.org/https://'));
-      if (resource.url.startsWith('/')) assert.ok(read(`public${resource.url}`).length);
+      // Internal links are either preserved files or, for related posts, a generated post route.
+      const post = resource.url.match(/^\/posts\/([a-z0-9-]+)\/$/);
+      if (post) assert.ok(json('src/data/posts.json').some(entry => entry.id === post[1]), resource.url);
+      else if (resource.url.startsWith('/')) assert.ok(read(`public${resource.url}`).length);
     }
   }
 });

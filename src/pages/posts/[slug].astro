@@ -1,7 +1,9 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ResourceLinks from '../../components/ResourceLinks.astro';
+import { coAuthors, joinNames } from '../../lib/co-authors';
 import { typesetArticle } from '../../lib/article-math';
 import { assertInternalRoutes, knownRoutes } from '../../lib/internal-routes';
 import { inlinePostFigures } from '../../lib/post-figures';
@@ -12,14 +14,21 @@ const { post } = Astro.props;
 const { data } = post;
 // The review notice belongs to the archived Markov-chain notes only, not to every post with maths.
 const reviewNotice = post.id === 'steady-state-probabilities';
-assertInternalRoutes(data.body, await knownRoutes(), `posts/${post.id}`);
+const routes = await knownRoutes();
+assertInternalRoutes(data.body, routes, `posts/${post.id}`);
+assertInternalRoutes(data.resources.map(({ url }) => `href="${url}"`).join(''), routes, `posts/${post.id} resources`);
+// Co-authors come from the related publication's author list, not from the post record.
+const paper = data.publication && await getEntry(data.publication);
+if (data.publication && !paper) throw new Error(`posts/${post.id}: unknown publication ${data.publication.id}`);
+const withAuthors = paper ? joinNames(coAuthors(paper.data.authors)) : '';
 const body = inlinePostFigures(data.math ? typesetArticle(data.body) : data.body).replace(/(href|src)="(\/(?!\/)[^"#]+)"/g, (_match, attr: string, path: string) => `${attr}="${local(path.slice(1))}"`);
 ---
 <BaseLayout title={data.title} description={data.summary}>
   <a class="back-link" href={local('posts/')}>← Posts</a>
-  <div class="page-heading"><p class="eyebrow">{data.dateLabel ?? <>Technical notes · <time datetime={data.date}>{data.date}</time></>}</p><h1>{data.title}</h1><p>{data.summary}</p></div>
+  <div class="page-heading"><p class="eyebrow">{data.dateLabel ?? <>Technical notes · <time datetime={data.date}>{data.date}</time></>}</p><h1>{data.title}</h1><p>{data.summary}</p>{withAuthors && <p class="post-byline">With {withAuthors}</p>}</div>
   {reviewNotice && <aside class="notice"><strong>Working notes — technical review</strong><p>These notes include unfinished examples and statements needing correction: sums of transition probabilities count expected visits rather than the probability of a visit; finite-step powers need not equal their limiting matrix exactly; return probabilities use first-return events. The displayed Markov-property condition should use non-negative time indices. Read the summary diagram with these qualifications.</p><p>For the displayed three-state example, exact arithmetic gives (P¹¹)₀₀ = 382205275/1019215872, rather than exactly 3/8. Further review of the distinctions between time averages and pointwise limits is needed.</p></aside>}
   <article class="post-body" set:html={body} />
+  {data.resources.length > 0 && <section class="section" id="resources"><h2>Resources</h2><ResourceLinks links={data.resources} label={`Resources for ${data.title}`} /></section>}
 </BaseLayout>
 <style>
   .post-body { max-width: 850px; margin: 2rem 0; overflow-wrap: anywhere; }
