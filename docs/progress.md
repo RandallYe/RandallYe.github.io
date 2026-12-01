@@ -335,3 +335,11 @@ Validation: Astro check reports zero diagnostics; 20 tests pass; `npm run verify
 At the user's request, the hero name "Kangfeng (Randall) Ye" is smaller: `clamp(2rem, 3.6vw, 3.2rem)`, down from `clamp(2.6rem, 5vw, 4.6rem)`, with a 2rem mobile override. It now sits below the page-title scale (3.7rem maximum). Letter spacing is relaxed slightly to −0.045em to suit the smaller size. Build and link checks pass; reviewed statically only.
 
 Follow-up, same day: the name now stays on one line. The hero overrides the global `h1 span { display:block }` with `display:inline`, so "(Randall) Ye" no longer breaks onto its own line. Sizes are matched to the hero text column, taking the name as about 11.4em wide: `clamp(2rem, 3.6vw, 3rem)` for the two-column hero, and `clamp(1.45rem, 7.2vw, 2.4rem)` below 760px, which fits down to 320px screens. The earlier 400px override was removed: it came before the base rule at equal specificity, so it never applied. The widths are estimates and still need checking in a browser.
+
+## Production deploy workflow — 1 December 2026
+
+Added `.github/workflows/deploy.yml` at the user's request. It is the production path to https://randallye.github.io/ via GitHub Pages: `npm ci`, then `npm run verify` (any failure stops deployment), then `configure-pages@v6`, `upload-pages-artifact@v5` and `deploy-pages@v5`. These are the latest majors per the GitHub releases API on 1 December 2026; checkout and setup-node use v7, matching `preview.yml`. It triggers on push to an `astro` branch, or manually. A job-level guard means it runs only in `RandallYe/RandallYe.github.io`, so pushes to `Ye_Homepage_Astro` never deploy.
+
+The user still has to: push this branch to `RandallYe.github.io` as `astro`; set Settings → Pages → Source to GitHub Actions; and allow `astro` under Environments → github-pages → Deployment branches. Rollback is setting Pages back to deploy from `master` / root, which leaves the old site intact.
+
+Validation: the YAML parses. A clean `git archive HEAD` export passed `npm ci` and `npm run verify` (20 tests; 107 pages and 1280 references at both bases; 0 errors), simulating the CI run. The workflow itself has not run on GitHub yet.
