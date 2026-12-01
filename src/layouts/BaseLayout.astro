@@ -2,9 +2,17 @@
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/global.css';
-interface Props { title: string; description: string; }
-const { title, description } = Astro.props;
+import { local } from '../lib/site-paths';
+interface Props { title: string; description: string; image?: string; imageAlt?: string; }
+const {
+  title,
+  description,
+  image = 'social-card.png',
+  imageAlt = 'Kangfeng (Randall) Ye — formal methods, from foundations to tools',
+} = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// Link previews need an absolute image URL; the default card is 1200×630.
+const imageUrl = new URL(local(image), Astro.site);
 ---
 <!doctype html>
 <html lang="en-GB">
@@ -13,7 +21,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <title>{title} | Kangfeng (Randall) Ye</title><meta name="description" content={description} />
     <link rel="canonical" href={canonical} /><meta property="og:type" content="website" />
     <meta property="og:title" content={`${title} | Kangfeng (Randall) Ye`} /><meta property="og:description" content={description} /><meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" /><meta name="theme-color" content="#f6f8f7" />
+    <meta property="og:site_name" content="Kangfeng (Randall) Ye" /><meta property="og:locale" content="en_GB" />
+    <meta property="og:image" content={imageUrl} /><meta property="og:image:alt" content={imageAlt} />{image === 'social-card.png' && <><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /></>}
+    <meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image:alt" content={imageAlt} /><meta name="theme-color" content="#f6f8f7" />
+    <link rel="icon" href={local('favicon.ico')} sizes="any" /><link rel="icon" href={local('favicon.svg')} type="image/svg+xml" /><link rel="apple-touch-icon" href={local('apple-touch-icon.png')} />
+    <link rel="sitemap" type="application/xml" href={local('sitemap.xml')} />
     <script is:inline>
       (() => {
         let saved = null;

@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import { writeFileSync } from 'node:fs';
 import { buildNews } from './scripts/build-news.mjs';
+import { sitemap } from './scripts/sitemap.mjs';
 
 // Keep the compiled news data in step with the notes while `astro dev` runs.
 const newsNotes = {
@@ -23,5 +24,6 @@ export default defineConfig({
   base: process.env.ASTRO_BASE || '/',
   output: 'static',
   trailingSlash: 'always',
+  integrations: [sitemap()],
   vite: { plugins: [newsNotes] },
 });

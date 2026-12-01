@@ -11,12 +11,15 @@ import NewsTimeline from '../components/NewsTimeline.astro';
 import { research } from '../data/research';
 import publications from '../data/publications.json';
 import { local } from '../lib/site-paths';
+import { personJsonLd } from '../data/profile';
 const demos = (await getCollection('demos', ({ data }) => data.featured)).sort((a, b) => a.data.order - b.data.order);
 const news = (await getCollection('news')).sort((a, b) => b.data.date.localeCompare(a.data.date)).slice(0, 3);
 const selectedIds = ['physical-layer-security', 'proburel', 'robochart-prism', 'circus-model-checking'];
+const person = personJsonLd(new URL(local(), Astro.site).href, new URL(local('pics/me.jpg'), Astro.site).href);
 const selected = selectedIds.flatMap(id => publications.filter(paper => paper.id === id));
 ---
 <BaseLayout title="Formal methods, from foundations to tools" description="Kangfeng (Randall) Ye researches UTP and Circus, modelling state-rich concurrent systems, refinement checking and probabilistic verification.">
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(person)} />
   <LegacyAnchors />
   <Hero />
   {demos.map(demo => <FeaturedDemo demo={demo} />)}
