@@ -65,6 +65,10 @@ The revision also drew a much clearer boundary around the contribution:
 
 The paper also gained a high-level workflow section and analysis times for the Markovian models. But the most important change was tonal: it stopped claiming that everything was automated and started saying which parts were automated, which were manual, and why.
 
+![Workflow diagram of the QANAD framework. Activity diagrams, whose activities and properties carry stereotypes for probability, reliability, duration, parameters, rewards and properties, go through 1. EVL validation; invalid diagrams return for 7. modification. Valid activity diagrams undergo 2. ETL transformation into PRISM models and 3. EGL transformation into PRISM code, while 4. reference resolution produces PRISM properties. Analysis offers 5.1 PMC for qualitative and quantitative results, 5.2 pMC for algebraic expressions and 5.3 synthesis for optimal designs. 6. Update of unspecified parameters feeds the optimal designs back into the activity diagrams, and a final check either ends the process or returns to modification. A legend marks the UML metamodel and profiles in blue and the PRISM metamodel in green.](detailed_framework.svg)
+
+*Figure 1. The detailed QANAD framework: EVL validation, ETL and EGL transformation to PRISM models and code, reference resolution for PRISM properties, and analysis by PMC, pMC and synthesis, with feedback for modification and for updating unspecified parameters.*
+
 **Why this was the turning point.** The reviewers were no longer asking for a better demo; they were asking for a defensible scientific claim. Formal rules, a clear automation boundary, and an explicit list of what the framework does not handle were the minimum price of admission. The 76 comments were not noise — they mapped almost one-to-one onto weaknesses that had been present since the first submission.
 
 ## July 2026: soundness, and a limitation we had missed

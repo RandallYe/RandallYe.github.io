@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const root = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8');
@@ -14,22 +14,25 @@ test('posts contain the two selected archive articles, the SEFM/DataMod report a
       const source = audit.files.find(file => file.path === post.sourcePath);
       assert.equal(post.sourceSha256, source.sha256);
     } else {
-      const source = readFileSync(new URL(`public/${post.sourcePath}`, root));
+      // Markdown posts are hashed in their unpublished posts/ folder; the SEFM report in public/.
+      const source = readFileSync(new URL(post.sourcePath.endsWith('.md') ? post.sourcePath : `public/${post.sourcePath}`, root));
       assert.equal(post.sourceSha256, createHash('sha256').update(source).digest('hex'));
     }
     assert.ok(!post.body.includes('<script'));
-    // Only the QANAD post, which has no figure of its own, goes without a thumbnail.
-    assert.equal(post.thumbnail === undefined, post.id === 'qanad-review-timeline', post.id);
-    if (post.thumbnail) {
-      assert.ok(post.thumbnailAlt && post.thumbnailSource, post.id);
-      assert.ok(existsSync(new URL(`public${post.thumbnail}`, root)), post.thumbnail);
-      const thumbSource = post.thumbnailSource.startsWith('post/') ? `public/old_entry/${post.thumbnailSource}` : `public/${post.thumbnailSource}`;
-      assert.ok(existsSync(new URL(thumbSource, root)), post.thumbnailSource);
-    }
+    assert.ok(post.thumbnail && post.thumbnailAlt && post.thumbnailSource, post.id);
+    // Markdown-post SVG thumbnails are inlined from posts/; other thumbnails are published files.
+    const inlined = post.sourcePath.endsWith('.md');
+    assert.ok(existsSync(new URL(inlined ? post.thumbnail.slice(1) : `public${post.thumbnail}`, root)), post.thumbnail);
+    const thumbSource = post.thumbnailSource.startsWith('post/') ? `public/old_entry/${post.thumbnailSource}` : inlined ? post.thumbnailSource : `public/${post.thumbnailSource}`;
+    assert.ok(existsSync(new URL(thumbSource, root)), post.thumbnailSource);
     assert.ok(!post.body.includes('twitter.com/intent'));
     for (const match of post.body.matchAll(/src="(\/old_entry\/[^"#]+)"/g)) assert.ok(existsSync(new URL(`public${match[1]}`, root)), match[1]);
-    for (const match of post.body.matchAll(/src="(\/posts\/[^"#]+)"/g)) assert.ok(existsSync(new URL(`public${match[1]}`, root)), match[1]);
+    for (const match of post.body.matchAll(/src="(\/posts\/[^"#]+)"/g)) {
+      assert.ok(existsSync(new URL(post.sourcePath.endsWith('.md') ? match[1].slice(1) : `public${match[1]}`, root)), match[1]);
+    }
   }
+  // Markdown-post folders are not copied into public/; only the preserved SEFM report is there.
+  assert.deepEqual(readdirSync(new URL('public/posts/', root)), ['SEFM_DataMod']);
   assert.ok(posts.find(post => post.id === 'temporal-logic').body.includes('plato.stanford.edu/entries/logic-temporal/'));
   assert.ok(posts.find(post => post.id === 'steady-state-probabilities').body.includes('expected-value-of-the-number-of-visits'));
   const report = posts.find(post => post.id === 'sefm-datamod-report');
@@ -57,7 +60,6 @@ test('the AI-FSE Markdown post is reproducible from its unchanged source with re
   const SOURCE_PATH = `${config.dir}${config.file}`;
   const source = readFileSync(new URL(SOURCE_PATH, root));
   assert.equal(post.sourcePath, SOURCE_PATH);
-  assert.deepEqual(readFileSync(new URL(`public/${SOURCE_PATH}`, root)), source);
   assert.equal(post.sourceSha256, createHash('sha256').update(source).digest('hex'));
   const rendered = renderMarkdownPost(source.toString('utf8'), `/${config.dir}`, config);
   assert.equal(rendered.figures, 7);
@@ -70,10 +72,7 @@ test('the AI-FSE Markdown post is reproducible from its unchanged source with re
   assert.equal(post.dateLabel, '1 December 2026');
   const figures = [...post.body.matchAll(/<figure><img src="(\/posts\/formal_AI_workflow\/fig\d-[\w-]+\.svg)" alt="Figure \d\. [^"]+"><figcaption>Figure \d\. /g)];
   assert.equal(figures.length, 7);
-  for (const [, src] of figures) {
-    assert.ok(existsSync(new URL(`public${src}`, root)), src);
-    assert.deepEqual(readFileSync(new URL(`public${src}`, root)), readFileSync(new URL(src.slice(1), root)), src);
-  }
+  for (const [, src] of figures) assert.ok(existsSync(new URL(src.slice(1), root)), src);
   assert.ok(!/<h1\b/.test(post.body));
   assert.ok(post.body.includes('<h3 id="verify-the-verifier">'));
   assert.ok(post.body.includes('<pre><code class="language-agda">'));
@@ -162,7 +161,6 @@ test('the QANAD post is an edited copy with recorded provenance, rebuilt from it
   assert.equal(post.sameDayOrder, 1);
   assert.deepEqual(posts.slice(0, 2).map(entry => entry.id), ['qanad-review-timeline', 'ai-formal-software-engineering']);
   const source = readFileSync(new URL(post.sourcePath, root));
-  assert.deepEqual(readFileSync(new URL(`public/${post.sourcePath}`, root)), source);
   assert.equal(post.title, 'Three years, two journals, one paper: the revision history of QANAD');
   assert.equal(post.summary, 'From a "comprehensive verification framework" to a precisely scoped model-driven tool.');
   assert.equal(post.date, '2026-12-01');
@@ -222,4 +220,32 @@ test('the QANAD post links the camera-ready paper and news, and both link back',
   assert.ok(post.resources.some(resource => resource.url === `/publications/#${post.publication}`));
   assert.ok(accepted.resources.some(resource => resource.url === url && resource.label.startsWith('Related post: ')));
   assert.ok(publication.resources.some(resource => resource.url === url && resource.label.startsWith('Related post: ')));
+});
+
+test('the QANAD framework figure is a committed SVG, themed like the other figures', async () => {
+  const { themeSvg } = await import('../src/lib/themed-svg.ts');
+  const post = JSON.parse(read('src/data/posts.json')).find(post => post.id === 'qanad-review-timeline');
+  const svgPath = 'posts/qanad_review_timeline/detailed_framework.svg';
+  // The SVG is the source; its hash is recorded as an addition to the edited copy. The PDF it was
+  // converted from is not retained, published or linked.
+  assert.deepEqual(post.origin.additions, [{ path: svgPath, sha256: createHash('sha256').update(readFileSync(new URL(svgPath, root))).digest('hex') }]);
+  assert.match(post.origin.note, /draw\.io PDF export \(SHA-256 549dd84c[0-9a-f]+\), which is not retained/);
+  assert.ok(!existsSync(new URL('posts/qanad_review_timeline/detailed_framework.pdf', root)));
+  assert.ok(!existsSync(new URL('public/posts/qanad_review_timeline/', root)));
+  assert.ok(!post.resources.some(resource => resource.url.includes('detailed_framework')));
+  const figure = post.body.match(/<figure><img src="\/posts\/qanad_review_timeline\/detailed_framework\.svg" alt="(Workflow diagram of the QANAD framework\.[^"]+)"><figcaption>(Figure 1\. The detailed QANAD framework[^<]+)<\/figcaption><\/figure>/);
+  assert.ok(figure, 'figure with alt text and caption');
+  // It sits in the January 2026 section, after the sentence about the new high-level workflow section.
+  const section = post.body.slice(post.body.indexOf('<h2 id="january-2026-from-prose-to-rules">'), post.body.indexOf('<h2 id="july-2026'));
+  assert.ok(section.includes('high-level workflow section') && section.includes(figure[0]));
+  const source = read(svgPath);
+  const svg = themeSvg(source, 'figure-detailed_framework', figure[1]);
+  for (const [, id] of svg.matchAll(/(?:url\(#|href="#)([^)"]+)/g)) assert.ok(svg.includes(` id="${id}"`), id);
+  assert.throws(() => themeSvg(source.replace('xlink:href="#glyph', 'xlink:href="https://example.org/#glyph'), 'bad', 'x'), /links are not inlined/);
+  const css = read('src/styles/global.css');
+  for (const [, attribute, colour] of source.matchAll(/\s(fill|stroke)="(#[0-9A-F]{6})"/g)) {
+    assert.ok(css.includes(`.themed-figure [${attribute}="${colour}"] { ${attribute}:var(--fig-`), `unmapped ${attribute} ${colour}`);
+  }
+  assert.equal(post.thumbnail, `/${svgPath}`);
+  assert.equal(post.thumbnailAlt, 'Figure 1. The detailed QANAD framework');
 });

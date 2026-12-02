@@ -1,8 +1,8 @@
-// Render the authored Markdown posts into the validated posts data. Each source folder under
-// `posts/` is copied unchanged to `public/` so that the recorded hash, the served Markdown and
-// any SVG figures stay at stable, case-sensitive paths.
+// Render the authored Markdown posts into the validated posts data. The source folders under
+// `posts/` are not published: the rendered body lives in posts.json, and SVG figures are inlined
+// from `posts/` at build time (src/lib/post-figures.ts), so nothing is copied into `public/`.
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { markdownToHtml } from 'satteri';
 
 const root = new URL('../', import.meta.url);
@@ -28,7 +28,8 @@ export const MARKDOWN_POSTS = [
     // Published after the AI post on the same day, so it comes first in lists and on the homepage.
     sameDayOrder: 1,
     math: false,
-    figures: 0,
+    figures: 1,
+    thumbnail: { file: 'detailed_framework.svg', alt: 'Figure 1. The detailed QANAD framework' },
     // The table under this heading becomes an ordered timeline; it stays the only copy of the dates.
     timeline: 'the-timeline-at-a-glance',
     // Co-authors are read from this publication's author list when the page is built.
@@ -42,7 +43,8 @@ export const MARKDOWN_POSTS = [
     origin: {
       path: 'ActivityDiagram2PRISM_manuscript/qanad-review-timeline.md',
       sha256: '7506be5f313743b12439dff10cc84111a00ee4f8630b87fea7786aeefbcf6df4',
-      note: 'Edited for publication at the author\'s request: the guest editor is no longer named, per-reviewer and per-round attributions are removed, and the editor\'s decision is described in general terms.',
+      note: 'Edited for publication at the author\'s request: the guest editor is no longer named, per-reviewer and per-round attributions are removed, and the editor\'s decision is described in general terms. Figure 1, the author\'s framework diagram, was added. detailed_framework.svg is its committed source: it was converted with pdftocairo (poppler 26.01.0) from the author\'s draw.io PDF export (SHA-256 549dd84cd13ba50a2ffabde5bffbd33fcd9e0db3283c0847aa420546244abb0a), which is not retained, and normalised to hex colours and 1/100 pt path and glyph coordinates.',
+      additions: [{ path: 'posts/qanad_review_timeline/detailed_framework.svg', sha256: '5e0d8ddbe44f39a0a03f5e821b3f748ed1e4afd65c1f7f86fefd4b9221a10aa1' }],
     },
   },
 ];
@@ -176,9 +178,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const ids = new Set(MARKDOWN_POSTS.map(post => post.id));
   const posts = JSON.parse(readFileSync(postsFile, 'utf8')).filter(post => !ids.has(post.id));
   for (const post of MARKDOWN_POSTS) {
-    const target = new URL(`public/${post.dir}`, root);
-    mkdirSync(target, { recursive: true });
-    for (const name of readdirSync(new URL(post.dir, root))) copyFileSync(new URL(`${post.dir}${name}`, root), new URL(name, target));
     posts.push(buildPostRecord(post));
   }
   posts.sort(newestFirst);

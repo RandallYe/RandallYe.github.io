@@ -92,7 +92,11 @@ const posts = defineCollection({
     publication: reference('publications').optional(),
     resources: z.array(resource).default([]),
     // Where an edited copy came from: the original's path and hash, and what was changed.
-    origin: z.object({ path: z.string().min(1), sha256: z.string().regex(/^[a-f0-9]{64}$/), note: z.string().min(1) }).optional(),
+    origin: z.object({
+      path: z.string().min(1), sha256: z.string().regex(/^[a-f0-9]{64}$/), note: z.string().min(1),
+      // Files the author supplied alongside the edited copy, such as figures.
+      additions: z.array(z.object({ path: z.string().min(1), sha256: z.string().regex(/^[a-f0-9]{64}$/) })).optional(),
+    }).optional(),
     body: z.string(),
   }).refine(post => [post.thumbnail, post.thumbnailAlt, post.thumbnailSource].every(field => field === undefined) || [post.thumbnail, post.thumbnailAlt, post.thumbnailSource].every(Boolean), { message: 'thumbnail, thumbnailAlt and thumbnailSource go together', path: ['thumbnail'] }),
 });
