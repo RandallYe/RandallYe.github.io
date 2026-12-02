@@ -30,7 +30,7 @@ assert index.is_file()
 listing = Page(index)
 assert len(listing.images) == 3 and len(listing.figures) == 2, 'expected one thumbnail per post, the two Markdown-post SVGs inlined'
 assert all(image.get('alt') and image.get('src', '').startswith(BASE) for image in listing.images)
-assert [figure.get('aria-label') for figure in listing.figures] == ['Figure 1. The detailed QANAD framework', 'Figure 1. From current strands to continuous assurance']
+assert [figure.get('aria-label') for figure in listing.figures] == ['Figure 1. From current strands to continuous assurance', 'Figure 1. The detailed QANAD framework']
 assert all(figure.get('role') == 'img' for figure in listing.figures)
 # Markdown-post folders are not published: figures are inlined, and the framework PDF is not retained.
 for folder in ['formal_AI_workflow', 'qanad_review_timeline']:
@@ -103,17 +103,17 @@ latest = BASE + 'posts/ai-formal-software-engineering/'
 home = Page(ROOT / 'index.html')
 home_text = (ROOT / 'index.html').read_text()
 assert BASE + 'posts/' in home.links and 'id="latest-post"' in home_text, 'home page should feature the latest post'
-# The QANAD framework diagram is the latest post's inline, theme-aware thumbnail.
+# The AI post's Figure 1 is the latest post's inline, theme-aware thumbnail.
 latest_card = home_text.split('id="latest-post"', 1)[1].split('</section>', 1)[0]
-assert len(home.figures) == 1 and home.figures[0].get('aria-label') == 'Figure 1. The detailed QANAD framework'
+assert len(home.figures) == 1 and home.figures[0].get('aria-label') == 'Figure 1. From current strands to continuous assurance'
 assert 'visual-entry-figure' in latest_card and 'visual-entry-text' not in latest_card
 assert len(home.ids) == len(set(home.ids)), 'home: duplicate IDs'
 assert latest in Page(ROOT / 'news/index.html').links
-# Two posts share 1 December 2026; `sameDayOrder` puts QANAD first on the list and the homepage.
+# Two posts share 1 December 2026; `sameDayOrder` puts the AI post first on the list and the homepage.
 qanad = BASE + 'posts/qanad-review-timeline/'
-assert qanad in home.links and latest not in home.links
-assert listing.links.index(qanad) < listing.links.index(latest)
+assert latest in home.links and qanad not in home.links
+assert listing.links.index(latest) < listing.links.index(qanad)
 assert qanad in Page(ROOT / 'news/index.html').links and qanad in Page(ROOT / 'publications/index.html').links
 for project in ['csp-agda-interaction-trees', 'cardano-network-csp', 'cardano-trace-verifier', 'cardano-connection-manager']:
     assert latest in Page(ROOT / f'research-projects/{project}/index.html').links, project
-print(f'Post output checks passed at {BASE}: five posts, the QANAD timeline, framework figure, thumbnail and links, inline theme-aware SVG figures and thumbnails (no published Markdown-post folders), QANAD as the homepage latest post, Ongoing work further reading, news and ongoing-work links, original figures/references, native MathML and archive exclusions.')
+print(f'Post output checks passed at {BASE}: five posts, the QANAD timeline, framework figure, thumbnail and links, inline theme-aware SVG figures and thumbnails (no published Markdown-post folders), the AI post as the homepage latest post, Ongoing work further reading, news and ongoing-work links, original figures/references, native MathML and archive exclusions.')

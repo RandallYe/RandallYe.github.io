@@ -401,3 +401,7 @@ Added "Three years, two journals, one paper: the revision history of QANAD" as `
 - The author deleted `detailed_framework.pdf`; it is not recreated. `posts/qanad_review_timeline/detailed_framework.svg` (SHA-256 `5e0d8ddb…0aa1`), the already-normalised conversion, is now the committed source of Figure 1 and is kept byte for byte.
 - The `pdftocairo` conversion step and the poppler dependency are removed from `migrate-markdown-post.mjs` and the tests. `origin.additions` now records the SVG's path and hash. The provenance note says the SVG was converted from the author's draw.io PDF export, which is not retained, and keeps that PDF's former SHA-256 (`549dd84c…bb0a`) for the record.
 - Tests check the SVG hash and that no `detailed_framework.pdf` exists in `posts/`; `check:posts` still fails if any `detailed_framework.*` file is in the build. Running the migration twice gives byte-identical `posts.json`.
+
+### Follow-up: the AI post is featured on the homepage — 2 December 2026
+
+- At the author's request, `sameDayOrder: 1` moved from the QANAD post to "AI and Formal Methods: Towards Evidence-Driven Software Engineering". Both keep the date 1 December 2026; the AI post now leads the Posts list and is the homepage "Latest post", with its Figure 1 as the thumbnail. `posts.test.mjs` and `check:posts` expect the new order.

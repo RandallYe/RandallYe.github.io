@@ -15,6 +15,8 @@ export const MARKDOWN_POSTS = [
     file: 'ai-formal-software-engineering.md',
     date: '2026-12-01',
     dateLabel: '1 December 2026',
+    // Featured on the homepage: it leads posts that share its date.
+    sameDayOrder: 1,
     math: true,
     figures: 7,
     thumbnail: { file: 'fig1-current-strands.svg', alt: 'Figure 1. From current strands to continuous assurance' },
@@ -25,8 +27,6 @@ export const MARKDOWN_POSTS = [
     file: 'qanad-review-timeline.md',
     date: '2026-12-01',
     dateLabel: '1 December 2026',
-    // Published after the AI post on the same day, so it comes first in lists and on the homepage.
-    sameDayOrder: 1,
     math: false,
     figures: 1,
     thumbnail: { file: 'detailed_framework.svg', alt: 'Figure 1. The detailed QANAD framework' },

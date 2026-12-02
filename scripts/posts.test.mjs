@@ -157,9 +157,10 @@ test('the QANAD post is an edited copy with recorded provenance, rebuilt from it
   const config = MARKDOWN_POSTS.find(entry => entry.id === post.id);
   assert.deepEqual(buildPostRecord(config), post);
   assert.deepEqual([...posts].sort(newestFirst), posts);
-  // QANAD shares its date with the AI post but was published later, so it comes first.
-  assert.equal(post.sameDayOrder, 1);
-  assert.deepEqual(posts.slice(0, 2).map(entry => entry.id), ['qanad-review-timeline', 'ai-formal-software-engineering']);
+  // QANAD shares its date with the AI post, which is featured and so comes first.
+  assert.equal(post.sameDayOrder, undefined);
+  assert.equal(posts.find(entry => entry.id === 'ai-formal-software-engineering').sameDayOrder, 1);
+  assert.deepEqual(posts.slice(0, 2).map(entry => entry.id), ['ai-formal-software-engineering', 'qanad-review-timeline']);
   const source = readFileSync(new URL(post.sourcePath, root));
   assert.equal(post.title, 'Three years, two journals, one paper: the revision history of QANAD');
   assert.equal(post.summary, 'From a "comprehensive verification framework" to a precisely scoped model-driven tool.');
