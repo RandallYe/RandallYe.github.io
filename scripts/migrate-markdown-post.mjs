@@ -43,7 +43,7 @@ export const MARKDOWN_POSTS = [
     origin: {
       path: 'ActivityDiagram2PRISM_manuscript/qanad-review-timeline.md',
       sha256: '7506be5f313743b12439dff10cc84111a00ee4f8630b87fea7786aeefbcf6df4',
-      note: 'Edited for publication at the author\'s request: the guest editor is no longer named, per-reviewer and per-round attributions are removed, and the editor\'s decision is described in general terms. Figure 1, the author\'s framework diagram, was added. detailed_framework.svg is its committed source: it was converted with pdftocairo (poppler 26.01.0) from the author\'s draw.io PDF export (SHA-256 549dd84cd13ba50a2ffabde5bffbd33fcd9e0db3283c0847aa420546244abb0a), which is not retained, and normalised to hex colours and 1/100 pt path and glyph coordinates.',
+      note: 'Edited for publication at the author\'s request: the guest editor is no longer named, per-reviewer and per-round attributions are removed, and the editor\'s decision is described in general terms. Figure 1, the author\'s framework diagram, was added. detailed_framework.svg is its committed source: it was converted with pdftocairo (poppler 26.01.0) from the author\'s draw.io PDF export (SHA-256 549dd84cd13ba50a2ffabde5bffbd33fcd9e0db3283c0847aa420546244abb0a), which is not retained, and normalised to hex colours and 1/100 pt path and glyph coordinates. The Acknowledgements end with an added sentence thanking the co-authors. The copy also contains author-approved timeline summaries: a short summary and key changes for each stage, drawn from the post\'s own sections.',
       additions: [{ path: 'posts/qanad_review_timeline/detailed_framework.svg', sha256: '5e0d8ddbe44f39a0a03f5e821b3f748ed1e4afd65c1f7f86fefd4b9221a10aa1' }],
     },
   },
@@ -55,7 +55,8 @@ const slugify = text => text.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[#a
 // The source opens with a level-one title and an italic standfirst; they become the page
 // title and summary. Each figure image is followed by its italic "Figure N." caption.
 export function renderMarkdownPost(markdown, assetUrl, { timeline } = {}) {
-  const { html } = markdownToHtml(markdown);
+  const notes = timeline ? timelineNotes(markdown) : null;
+  const { html } = markdownToHtml(notes ? markdown.replace(NOTES_BLOCK, '') : markdown);
   const header = html.match(/^<h1>([^<&]+)<\/h1>\n<p><em>([^<&]+)<\/em><\/p>\n/);
   if (!header) throw new Error('Expected a plain level-one title followed by an italic standfirst');
   let figures = 0;
@@ -77,7 +78,13 @@ export function renderMarkdownPost(markdown, assetUrl, { timeline } = {}) {
     const heading = body.indexOf(`<h2 id="${timeline}">`);
     const table = heading < 0 ? null : body.slice(heading).match(/^<h2[^>]*>[\s\S]*?<\/h2>\n(?:(?!<h2)[\s\S])*?(<table>[\s\S]*?<\/table>)/);
     if (!table) throw new Error(`No table under the timeline heading #${timeline}`);
-    body = body.replace(table[1], timelineFromTable(table[1], timeline));
+    if (notes) {
+      for (const [stage, { section, sectionTitle }] of notes) {
+        const heading = body.match(new RegExp(`<h2 id="${section}">([\\s\\S]*?)</h2>`));
+        if (!heading || heading[1] !== sectionTitle) throw new Error(`Timeline note for ${stage} must link to a section heading by its exact title: #${section}`);
+      }
+    }
+    body = body.replace(table[1], timelineFromTable(table[1], timeline, notes));
   }
   return { title: header[1], summary: header[2], body, figures };
 }
@@ -95,12 +102,41 @@ export function isoDate(text) {
   return date.toISOString().slice(0, 10);
 }
 
+// Per-stage notes for the timeline sit in the Markdown between `<!-- timeline-notes ... -->` and
+// `<!-- /timeline-notes -->`. Each entry is a `### <Stage>` heading (matching the table's Stage
+// column), a `Section: [<heading>](#<anchor>)` line, a one-paragraph summary, a `Key changes...:`
+// label and a one-line-per-item list; `==text==` marks the single most important change.
+const NOTES_BLOCK = /\n<!-- timeline-notes[\s\S]*?-->\n([\s\S]*?)<!-- \/timeline-notes -->\n/;
+const inline = markdown => {
+  const html = markdownToHtml(markdown).html.trim();
+  if (!/^<p>[\s\S]*<\/p>$/.test(html) || html.includes('</p>\n<p>')) throw new Error(`Timeline note must be one paragraph: ${markdown}`);
+  return html.slice(3, -4).replace(/==([^=<]+)==/g, '<mark>$1</mark>');
+};
+
+export function timelineNotes(markdown) {
+  const block = markdown.match(NOTES_BLOCK);
+  if (!block) throw new Error('Timeline notes block is missing');
+  const notes = new Map();
+  for (const entry of block[1].split(/^### /m).slice(1)) {
+    const match = entry.match(/^(.+)\n\nSection: \[([^\]]+)\]\(#([a-z0-9-]+)\)\n\n([^\n]+)\n\n(Key changes[^:\n]*):\n\n((?:- [^\n]+\n)+)\s*$/);
+    if (!match) throw new Error(`Malformed timeline note: ### ${entry.split('\n', 1)[0]}`);
+    const [, stage, sectionTitle, section, summary, label, list] = match;
+    if (notes.has(stage)) throw new Error(`Duplicate timeline note: ${stage}`);
+    const changes = list.trim().split('\n').map(item => inline(item.slice(2)));
+    if (changes.length < 2 || changes.length > 4) throw new Error(`Timeline note for ${stage} needs two to four key changes`);
+    const html = inline(summary) + changes.join('');
+    if ((html.match(/<mark>/g) ?? []).length > 1 || /==/.test(html)) throw new Error(`Timeline note for ${stage} may mark at most one change`);
+    notes.set(stage, { section, sectionTitle, summary: inline(summary), label, changes });
+  }
+  return notes;
+}
+
 const cells = (row, tag) => [...row.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)<\\/${tag}>`, 'g'))].map(match => match[1].trim());
 
 // Turn a rendered Markdown table (first column: stage; date columns; an "Outcome" column) into an
 // ordered list. Each fact keeps its column header as a visible label, dates go into <time>, and
 // the outcome is text; colour only repeats it. Empty ("—") cells are left out.
-export function timelineFromTable(table, labelledBy) {
+export function timelineFromTable(table, labelledBy, notes = null) {
   const headers = cells(table.match(/<thead>([\s\S]*?)<\/thead>/)[1], 'th');
   const rows = [...table.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].slice(1).map(row => cells(row[1], 'td'));
   const outcome = headers.indexOf('Outcome');
@@ -118,8 +154,18 @@ export function timelineFromTable(table, labelledBy) {
       return `<div><dt>${header}</dt><dd><time datetime="${iso}">${row[column]}</time></dd></div>`;
     }).join('');
     const status = row[outcome].toLowerCase().replace(/[^a-z]+/g, '-');
-    return `<li class="post-timeline-item" data-outcome="${status}"><p class="post-timeline-stage">${row[0]}</p><dl class="post-timeline-facts">${facts}</dl></li>`;
+    const head = `<div class="post-timeline-head"><p class="post-timeline-stage">${row[0]}</p><dl class="post-timeline-facts">${facts}</dl></div>`;
+    if (!notes) return `<li class="post-timeline-item" data-outcome="${status}">${head}</li>`;
+    const note = notes.get(row[0]);
+    if (!note) throw new Error(`Timeline note missing for stage ${row[0]}`);
+    const id = `timeline-${row[0].toLowerCase().replace(/[^a-z0-9]+/g, '-')}-changes`;
+    const changes = note.changes.map(change => `<li>${change}</li>`).join('');
+    return `<li class="post-timeline-item" data-outcome="${status}">${head}<div class="post-timeline-note"><p class="post-timeline-summary">${note.summary}</p>`
+      + `<p class="post-timeline-key" id="${id}">${note.label}</p><ul class="post-timeline-changes" aria-labelledby="${id}">${changes}</ul>`
+      + `<p class="post-timeline-more"><a href="#${note.section}">Read more in “${note.sectionTitle}”</a></p></div></li>`;
   });
+  const unknown = notes ? [...notes.keys()].filter(stage => !rows.some(row => row[0] === stage)) : [];
+  if (unknown.length) throw new Error(`Timeline notes name stages that are not in the table: ${unknown.join(', ')}`);
   return `<ol class="post-timeline" aria-labelledby="${labelledBy}">\n${items.join('\n')}\n</ol>`;
 }
 

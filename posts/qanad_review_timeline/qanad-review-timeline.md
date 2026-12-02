@@ -17,6 +17,90 @@ This is the revision-by-revision story.
 | SoSyM revision 2 | 15 Jul 2026 | 16 Sep 2026 | Minor revision | 62 pp |
 | SoSyM revision 3 | 24 Oct 2026 | 12 Nov 2026 | Accepted | 59 pp |
 
+<!-- timeline-notes: one entry per Stage in the table above, in any order. Each entry has a
+"Section:" link to the post section it summarises, a one-paragraph summary, and a "Key changes"
+list; ==text== marks the single most important change. The table stays the only copy of the dates. -->
+
+### JSS special issue
+
+Section: [2024: the ambitious first draft](#2024-the-ambitious-first-draft)
+
+The first submission went to a JSS special issue and promised a lot: a UML profile, a semantics in DTMCs, MDPs and CTMCs, transformation rules to PRISM, the Eclipse-based tool QASCAD and an evaluation. The reviews pushed back on all the places where that ambition outran the evidence.
+
+Key changes requested:
+
+- Shorten the paper.
+- ==Make the semantics checkable==: they were informal, with an intermediate Markov-model layer that made the transformation hard to follow and hard to check.
+- Distinguish the transformation from prior work, and situate it in the BPMN and statechart literature.
+- Open the tool: it had no licence or public link.
+
+### JSS standard
+
+Section: [December 2024: cut, simplify, reframe](#december-2024-cut-simplify-reframe)
+
+The JSS resubmission was a serious edit, not a cosmetic one. The title changed, QASCAD became QANAD, and the paper dropped from 43 pages to 41.
+
+Key changes:
+
+- ==Semantics defined directly in PRISM==, removing the intermediate Markov-model layer: one transformation, not two.
+- The PRISM background and Sections 5 and 6 shortened; five node semantics moved to an appendix.
+- BPMN and statechart related work, a GitHub link and a licence, and complexity and timing data added.
+- The first research question became "is the transformation algorithm and its implementation correct?"
+
+### SoSyM original
+
+Section: [June 2025: a modelling audience](#june-2025-a-modelling-audience)
+
+SoSyM was a better fit for a model-driven engineering paper. The rewrite was mostly framing: it made the paper legible to a modelling audience and softened claims that the JSS reviews had found too strong. In hindsight, not enough.
+
+Key changes:
+
+- "Novel contributions" became "contributions"; "model transformation" became "model-to-text transformation".
+- A plain-language explanation of when a DTMC, MDP or CTMC is the right target.
+- The abstract became more precise about synthesis: ==semi-automated synthesis==.
+- A new background subsection on parametric Markovian models (Section 2.2.1).
+
+### SoSyM revision 1
+
+Section: [January 2026: from prose to rules](#january-2026-from-prose-to-rules)
+
+A major rewrite in response to 76 numbered comments, with a title that put the tool and the modelling framework first. The most important change was tonal: the paper stopped claiming that everything was automated and started saying which parts were automated, which were manual, and why.
+
+Key changes:
+
+- ==Formal transformation rules== in Section 5.2 replaced prose; the template-level PRISM code moved to an appendix.
+- The work positioned within hidden formal methods.
+- Synthesis stated as semi-automated: an engineer selects a Pareto solution and adapts the diagram.
+- A high-level workflow section (Figure 1), with multiple-token semantics, call behaviour actions and object flows listed as limitations or future work.
+
+### SoSyM revision 2
+
+Section: [July 2026: soundness, and a limitation we had missed](#july-2026-soundness-and-a-limitation-we-had-missed)
+
+The paper grew to 62 pages. It also became more honest: it gained a soundness argument, and the same round exposed a real scope problem.
+
+Key changes:
+
+- Section 5.4: an informal soundness argument that the transformation preserves the token-based semantics; not a mechanised proof.
+- ==A new well-formedness condition rules out dynamically re-created concurrency==, which statically allocated PRISM modules cannot represent; the limitation is acknowledged in the conclusion.
+- A scalability discussion with pessimistic upper bounds on the state spaces.
+- A heuristic for CTMC modelling: choose `mean_duration` at least 100 times smaller than the largest action rate.
+
+### SoSyM revision 3
+
+Section: [October 2026: the revision that mostly deleted](#october-2026-the-revision-that-mostly-deleted)
+
+The editor's feedback highlighted the need to reconcile the OMG semantics, the denotational transformation rules and the operational implementation. The fix was to delete the algorithms; the manuscript came down to 59 pages and was accepted.
+
+Key changes:
+
+- ==Algorithms 1–3, their line-by-line explanations, the complexity analysis and Algorithm 4 removed==.
+- A concise implementation overview now points back to the formal rules in Section 5.2.
+- The well-formedness conditions consistently described as "a complete set of these conditions that our transformation rules and implementation rely on".
+- The soundness section weakened from a proof-like claim to an intuition: the paper does not claim conformance to the OMG standard.
+
+<!-- /timeline-notes -->
+
 Dates come from our submission records; page counts come from the submitted PDFs and are not directly comparable across the two publishers' formats.
 
 ## 2024: the ambitious first draft
@@ -128,6 +212,8 @@ We owe a particular debt to the reviewers who changed the shape of the paper:
 We also thank the guest editor of the JSS special issue for encouraging the resubmission after the first rejection.
 
 Reviewers are usually anonymous, and we cannot name them here. But their fingerprints are on every section of the final paper.
+
+I would like to thank my co-authors, Fang and Simon, for their work on the paper through every round of revision.
 
 ## What actually changed over three years
 

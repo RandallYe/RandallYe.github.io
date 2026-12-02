@@ -1,4 +1,5 @@
 """Verify selected posts, original figures, internal anchors and server-rendered maths."""
+import re
 from pathlib import Path
 from html.parser import HTMLParser
 import os
@@ -73,6 +74,11 @@ for slug in ['temporal-logic', 'steady-state-probabilities', 'sefm-datamod-repor
         assert timeline.count('<li class="post-timeline-item"') == 6 and timeline.count('<time datetime="') == 12
         assert '<time datetime="2024-02-29">29 Feb 2024</time>' in timeline and '<time datetime="2026-11-12">12 Nov 2026</time>' in timeline
         assert timeline.count('<dt>Outcome</dt>') == 6 and '<dd>Accepted</dd>' in timeline
+        # Each stage carries a summary, a labelled key-changes list with one highlight, and a working section link.
+        assert timeline.count('<p class="post-timeline-summary">') == 6 and timeline.count('<mark>') == 6
+        assert len(re.findall(r'<p class="post-timeline-key" id="([\w-]+)">Key changes[^<]*</p><ul class="post-timeline-changes" aria-labelledby="\1">', timeline)) == 6
+        anchors = re.findall(r'<a href="#([\w-]+)">Read more in', timeline)
+        assert len(anchors) == 6 and all(f'id="{anchor}"' in text for anchor in anchors), anchors
         assert 'With F. Yan and S. Gerasimou' in text and '1 December 2026' in text
         assert len(page.figures) == 1 and page.figures[0].get('aria-label', '').startswith('Workflow diagram of the QANAD framework.')
         assert '<figcaption>Figure 1. The detailed QANAD framework' in text

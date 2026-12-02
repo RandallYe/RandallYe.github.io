@@ -173,6 +173,10 @@ test('the QANAD post is an edited copy with recorded provenance, rebuilt from it
     assert.ok(!source.toString('utf8').includes(withheld), withheld);
   }
   assert.ok(!post.body.includes('<table'));
+  // The co-author acknowledgement, added at the author's request, closes the Acknowledgements.
+  const thanks = '<p>I would like to thank my co-authors, Fang and Simon, for their work on the paper through every round of revision.</p>\n<h2 id="what-actually-changed-over-three-years">';
+  assert.ok(post.body.includes(thanks));
+  assert.match(post.origin.note, /added sentence thanking the co-authors/);
 });
 
 test('the QANAD timeline is an ordered list derived from the Markdown table', async () => {
@@ -182,7 +186,8 @@ test('the QANAD timeline is an ordered list derived from the Markdown table', as
   const rows = markdown.split('\n').filter(line => /^\| (JSS|SoSyM)/.test(line)).map(line => line.split('|').slice(1, -1).map(cell => cell.trim()));
   assert.equal(rows.length, 6);
   const list = post.body.match(/<ol class="post-timeline" aria-labelledby="the-timeline-at-a-glance">[\s\S]*?<\/ol>/)[0];
-  const items = [...list.matchAll(/<li class="post-timeline-item" data-outcome="([a-z-]+)">([\s\S]*?)<\/li>/g)];
+  // One item per line; each item holds a nested key-changes list, so items are split by line.
+  const items = list.split('\n').map(line => line.match(/^<li class="post-timeline-item" data-outcome="([a-z-]+)">([\s\S]*)<\/li>$/)).filter(Boolean);
   assert.equal(items.length, rows.length);
   items.forEach(([, outcome, item], index) => {
     const [stage, submitted, decision, result, length] = rows[index];
@@ -199,6 +204,47 @@ test('the QANAD timeline is an ordered list derived from the Markdown table', as
   const table = '<table>\n<thead>\n<tr>\n<th>Stage</th>\n<th>Date</th>\n<th>Outcome</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>B</td>\n<td>2 Mar 2024</td>\n<td>Accepted</td>\n</tr>\n<tr>\n<td>A</td>\n<td>1 Mar 2024</td>\n<td>Rejected</td>\n</tr>\n</tbody>\n</table>';
   assert.throws(() => timelineFromTable(table, 'x'), /out of order/);
   assert.throws(() => timelineFromTable(table.replaceAll('Outcome', 'Result'), 'x'), /Outcome column/);
+});
+
+test('every QANAD timeline stage has a summary, labelled key changes and a link to its section', async () => {
+  const { MARKDOWN_POSTS, renderMarkdownPost } = await import('./migrate-markdown-post.mjs');
+  const post = JSON.parse(read('src/data/posts.json')).find(post => post.id === 'qanad-review-timeline');
+  const config = MARKDOWN_POSTS.find(entry => entry.id === post.id);
+  const list = post.body.match(/<ol class="post-timeline"[\s\S]*?<\/ol>/)[0];
+  const sections = {
+    'JSS special issue': '2024-the-ambitious-first-draft',
+    'JSS standard': 'december-2024-cut-simplify-reframe',
+    'SoSyM original': 'june-2025-a-modelling-audience',
+    'SoSyM revision 1': 'january-2026-from-prose-to-rules',
+    'SoSyM revision 2': 'july-2026-soundness-and-a-limitation-we-had-missed',
+    'SoSyM revision 3': 'october-2026-the-revision-that-mostly-deleted',
+  };
+  const items = list.split('\n').filter(line => line.startsWith('<li class="post-timeline-item"'));
+  assert.equal(items.length, 6);
+  items.forEach((item, index) => {
+    const [stage, section] = Object.entries(sections)[index];
+    assert.ok(item.includes(`<p class="post-timeline-stage">${stage}</p>`), stage);
+    assert.match(item, /<p class="post-timeline-summary">[^<]{40,}/, stage);
+    const label = item.match(/<p class="post-timeline-key" id="([\w-]+)">(Key changes[^<]*)<\/p><ul class="post-timeline-changes" aria-labelledby="\1">([\s\S]*?)<\/ul>/);
+    assert.ok(label, stage);
+    const changes = label[3].match(/<li>/g).length;
+    assert.ok(changes >= 2 && changes <= 4, stage);
+    assert.equal((item.match(/<mark>/g) ?? []).length, 1, stage);
+    const link = item.match(/<a href="#([\w-]+)">Read more in “([^”]+)”<\/a>/);
+    assert.equal(link?.[1], section, stage);
+    assert.ok(post.body.includes(`<h2 id="${section}">${link[2]}</h2>`), stage);
+  });
+  // The notes block is consumed by the migration and never rendered as prose.
+  assert.ok(!post.body.includes('timeline-notes') && !post.body.includes('Section: ') && !post.body.includes('=='));
+  const markdown = read(post.sourcePath);
+  const render = text => renderMarkdownPost(text, `/${config.dir}`, config);
+  const entry = /\n### JSS standard\n[\s\S]*?(?=\n### )/;
+  assert.throws(() => render(markdown.replace(entry, '')), /Timeline note missing for stage JSS standard/);
+  assert.throws(() => render(markdown.replace('### JSS standard', '### JSS rapid')), /missing for stage JSS standard/);
+  assert.throws(() => render(markdown.replace(/(<!-- \/timeline-notes -->)/, markdown.match(entry)[0].replace('JSS standard', 'JSS rapid').slice(1) + '\n\n$1')), /not in the table: JSS rapid/);
+  assert.throws(() => render(markdown.replace('(#june-2025-a-modelling-audience)', '(#june-2025)')), /exact title/);
+  assert.throws(() => render(markdown.replace('- A new background subsection', '- ==A== new background subsection')), /at most one/);
+  assert.throws(() => render(markdown.replace(/<!-- timeline-notes[\s\S]*<!-- \/timeline-notes -->\n/, '')), /notes block is missing/);
 });
 
 test('the QANAD post links the camera-ready paper and news, and both link back', async () => {

@@ -532,9 +532,24 @@ h1 span {
 .post-timeline .post-timeline-stage { margin:0; color:var(--ink); font-weight:600; }
 .post-timeline-facts { display:flex; flex-wrap:wrap; gap:.3rem 1.4rem; margin:.3rem 0 0; }
 .post-timeline-facts > div { display:flex; gap:.4rem; align-items:baseline; }
-.post-timeline-facts dt { color:var(--muted); font-size:.85rem; }
+.post-timeline-facts dt { color:var(--muted); font-size:.85rem; white-space:nowrap; }
 .post-timeline-facts dd { margin:0; color:var(--ink); }
 .post-timeline-outcome dd { padding:0 .5rem; border:1px solid var(--timeline-outcome); border-left-width:4px; border-radius:3px; font-weight:600; }
+/* Per-stage notes: a summary, a labelled "Key changes" list and a link to the full section. The one
+   marked change is bold and underlined as well as tinted, so it does not rely on colour. Narrow
+   screens stack the notes under the dates; wider ones put them alongside. */
+.post-timeline-note { margin-top:.7rem; }
+.post-timeline .post-timeline-summary { margin:0 0 .6rem; }
+.post-timeline .post-timeline-key { margin:0 0 .3rem; color:var(--accent); font-family:ui-monospace,monospace; font-size:.76rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+.post-timeline-changes { margin:0 0 .6rem; padding-left:1.1rem; }
+.post-timeline .post-timeline-changes li { margin-bottom:.25rem; }
+.post-timeline mark { padding:0 .15em; border-bottom:2px solid var(--accent); border-radius:2px; background:var(--accent-light); color:var(--ink); font-weight:600; }
+.post-timeline .post-timeline-more { margin:0; font-size:.9rem; }
+@media (min-width:900px) {
+  .post-timeline .post-timeline-item { display:grid; grid-template-columns:14rem minmax(0, 1fr); gap:0 1.75rem; }
+  .post-timeline-head .post-timeline-facts { flex-direction:column; align-items:flex-start; overflow-wrap:normal; }
+  .post-timeline-note { margin-top:0; }
+}
 .visual-entry-copy p:not(.eyebrow) { color:var(--muted); }
 .visual-entry-copy .eyebrow { margin:0; }
 .anchor-nav {
