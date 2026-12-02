@@ -260,6 +260,10 @@ test('the QANAD post links the camera-ready paper and news, and both link back',
   const accepted = news.find(item => item.id === '2026-11-12-sosym-paper-accepted');
   const camera = accepted.resources.find(resource => resource.label === 'Camera-ready version (arXiv)');
   assert.deepEqual(post.resources[0], camera);
+  // The tool and artefact repository follows the camera-ready version, on the post and on the publication.
+  const artefact = { label: 'QANAD tool and artefact (GitHub)', url: 'https://github.com/RandallYe/QANAD' };
+  assert.deepEqual(post.resources[1], artefact);
+  assert.ok(publication.resources.some(resource => resource.url === artefact.url && resource.label === artefact.label));
   for (const id of ['2026-11-12-sosym-paper-accepted', '20240229-submission-jss']) {
     assert.ok(post.resources.some(resource => resource.url === `/news/#${id}`), id);
     assert.ok(news.some(item => item.id === id), id);

@@ -416,3 +416,7 @@ Added "Three years, two journals, one paper: the revision history of QANAD" as `
 ### Follow-up: co-author acknowledgement — 2 December 2026
 
 - At the author's request, the QANAD Acknowledgements now close with "I would like to thank my co-authors, Fang and Simon, for their work on the paper through every round of revision." Nothing else in the prose, the byline or the timeline notes changed. `origin.note` lists the added sentence among the differences from the original, and a test checks that it is the section's last paragraph.
+
+### Follow-up: QANAD artefact link — 2 December 2026
+
+- The QANAD post's Resources now list "QANAD tool and artefact (GitHub)" (https://github.com/RandallYe/QANAD) right after the camera-ready version. The prose is unchanged. The `quantitative-activity-diagrams` publication did not link the repository, and no publication had a code or artefact link to follow, so it gets the same label after its BibTeX entry. `research-areas.json` already linked it and is unchanged. A test checks both entries, and `check:posts` checks the link on the built post.

@@ -86,7 +86,7 @@ for slug in ['temporal-logic', 'steady-state-probabilities', 'sefm-datamod-repor
         assert 'detailed_framework.svg"' not in text, 'the framework figure should be inlined'
         assert '<div class="figure-scroll" tabindex="0" role="group" aria-label="Scrollable diagram"><svg class="themed-figure"' in text
         assert 'figure-scroll' not in (ROOT / 'posts/ai-formal-software-engineering/index.html').read_text()
-        for link in ['https://arxiv.org/abs/2403.00169', BASE + 'publications/#quantitative-activity-diagrams', BASE + 'news/#2026-11-12-sosym-paper-accepted', BASE + 'news/#20240229-submission-jss']:
+        for link in ['https://arxiv.org/abs/2403.00169', 'https://github.com/RandallYe/QANAD', BASE + 'publications/#quantitative-activity-diagrams', BASE + 'news/#2026-11-12-sosym-paper-accepted', BASE + 'news/#20240229-submission-jss']:
             assert link in page.links, link
         for removed in ['Mirandola', 'Reviewer 1', 'Reviewer 2', 'Reviewer 3']:
             assert removed not in text, removed

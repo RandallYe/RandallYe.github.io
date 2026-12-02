@@ -36,6 +36,7 @@ export const MARKDOWN_POSTS = [
     publication: 'quantitative-activity-diagrams',
     resources: [
       { label: 'Camera-ready version (arXiv)', url: 'https://arxiv.org/abs/2403.00169' },
+      { label: 'QANAD tool and artefact (GitHub)', url: 'https://github.com/RandallYe/QANAD' },
       { label: 'Publication record', url: '/publications/#quantitative-activity-diagrams' },
       { label: 'Acceptance news, 12 November 2026', url: '/news/#2026-11-12-sosym-paper-accepted' },
       { label: 'First submission news, 29 February 2024', url: '/news/#20240229-submission-jss' },

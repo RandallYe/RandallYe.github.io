@@ -19,6 +19,10 @@
         "url": "/downloads/bibtex/ye2026qanad.bib"
       },
       {
+        "label": "QANAD tool and artefact (GitHub)",
+        "url": "https://github.com/RandallYe/QANAD"
+      },
+      {
         "label": "Related post: the revision history of QANAD",
         "url": "/posts/qanad-review-timeline/"
       }
