@@ -10,7 +10,7 @@ const posts = (await getCollection('posts')).sort(byNewest);
   <div class="page-heading"><p class="eyebrow">Research notes & reports</p><h1>Posts</h1><p>Notes on formal methods, probability and research applications.</p></div>
   <section class="visual-list" aria-label="Posts in reverse chronological order">
     {posts.map(({ id, data }) => <article class:list={['research-detail', 'visual-entry', { 'visual-entry-text': !data.thumbnail }]}>
-      <PostThumbnail src={data.thumbnail} alt={data.thumbnailAlt} />
+      <PostThumbnail src={data.thumbnail} alt={data.thumbnailAlt} fixedPalette={data.fixedPalette} />
       <div class="visual-entry-copy"><p class="eyebrow">{data.dateLabel ?? <time datetime={data.date}>{data.date}</time>}</p><h2><a href={local(`posts/${id}/`)}>{data.title}</a></h2><p>{data.summary}</p><a class="text-link" href={local(`posts/${id}/`)}>Read the post →</a></div>
     </article>)}
   </section>

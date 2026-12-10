@@ -50,33 +50,15 @@ export const MARKDOWN_POSTS = [
   },
   {
     id: 'formal-analysis-loop',
-    dir: 'posts/formal_analysis_loop/',
+    dir: 'posts/Iterated_analysis_of_code_with_formal/',
     file: 'formal-analysis-loop.md',
     date: '2026-12-10',
     dateLabel: '10 December 2026',
     math: false,
     figures: 2,
-    thumbnail: { file: 'fig1-analysis-loop.svg', alt: 'Figure 1. The formal analysis loop' },
-    resources: [
-      { label: 'LeiosFetch analysis notes (agda-cardano-common)', url: 'https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/cardano_network_models/src/Network_CSP_Model/Cardano_network/LeiosFetchKernel/README.md' },
-      { label: 'Findings register: connection manager', url: 'https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/cardano_network_models/src/Network_CSP_Model/ConnectionManagement/reviews/connection-management-identified-issues-summary.md' },
-      { label: 'Haskell replays: connection manager', url: 'https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/cardano_network_models/src/Network_CSP_Model/ConnectionManagement/SourceReplay/README.md' },
-      { label: 'Reproduction test branch', url: 'https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-repro-tests-89d8569de' },
-      { label: 'Fix branch', url: 'https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-fixes-89d8569de' },
-      { label: 'Upstream PR #2574', url: 'https://github.com/IntersectMBO/ouroboros-consensus/pull/2574' },
-      { label: 'Ongoing work: Cardano network CSP', url: '/research-projects/cardano-network-csp/' },
-      { label: 'Ongoing work: Cardano connection manager', url: '/research-projects/cardano-connection-manager/' },
-      { label: 'Related post: AI and formal methods', url: '/posts/ai-formal-software-engineering/' },
-    ],
-    origin: {
-      path: 'posts/Formal_Analysis_loop.html',
-      sha256: '33ae113d3be9d857658f40973f33f8a10d102f68d4900a2c73fa8cc62bae7951',
-      note: "Converted at the author's request from a supplied one-page HTML explainer (SHA-256 33ae113d3be9d857658f40973f33f8a10d102f68d4900a2c73fa8cc62bae7951) prepared as a methods note: the prose was rewritten in the author's first-person voice, the two script-rendered diagrams were redrawn as theme-aware static SVGs, and figures and links were adapted to the post format. No technical claim, number or status was changed.",
-      additions: [
-        { path: 'posts/formal_analysis_loop/fig1-analysis-loop.svg', sha256: '9cade2030682cf88ef2283468024091c02c21876076c3b183177dd0c4cabc9b6' },
-        { path: 'posts/formal_analysis_loop/fig2-two-rounds.svg', sha256: '3fcf349dd3a869649fee50631a2881bb0c3cd6495f4e0bb5b0a3e5457cf5d053' },
-      ],
-    },
+    thumbnail: { file: 'formal-analysis-loop-ring.svg', alt: 'The formal analysis loop' },
+    // The author's diagrams keep their dusk-palette colours in both site themes.
+    fixedPalette: true,
   },
 ];
 
@@ -84,7 +66,7 @@ const slugify = text => text.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[#a
   .replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-');
 
 // The source opens with a level-one title and an italic standfirst; they become the page
-// title and summary. Each figure image is followed by its italic "Figure N." caption.
+// title and summary. A figure image may be followed by an optional italic "Figure N." caption.
 export function renderMarkdownPost(markdown, assetUrl, { timeline } = {}) {
   const notes = timeline ? timelineNotes(markdown) : null;
   const { html } = markdownToHtml(notes ? markdown.replace(NOTES_BLOCK, '') : markdown);
@@ -92,10 +74,11 @@ export function renderMarkdownPost(markdown, assetUrl, { timeline } = {}) {
   if (!header) throw new Error('Expected a plain level-one title followed by an italic standfirst');
   let figures = 0;
   let body = html.slice(header[0].length).replace(
-    /<p><img src="([\w-]+\.svg)" alt="([^"]*)"><\/p>\n<p><em>(Figure \d+\.[\s\S]*?)<\/em><\/p>/g,
+    /<p><img src="([\w-]+\.svg)" alt="([^"]*)"><\/p>\n(?:<p><em>(Figure \d+\.[\s\S]*?)<\/em><\/p>)?/g,
     (_match, src, alt, caption) => {
       figures += 1;
-      return `<figure><img src="${assetUrl}${src}" alt="${alt}"><figcaption>${caption}</figcaption></figure>`;
+      const image = `<figure><img src="${assetUrl}${src}" alt="${alt}">`;
+      return caption ? `${image}<figcaption>${caption}</figcaption></figure>` : `${image}</figure>`;
     });
   if (/<img\b(?![^>]*src="\/)/.test(body)) throw new Error('Unresolved relative image in Markdown post');
   const ids = new Set();
@@ -222,7 +205,7 @@ export function buildPostRecord(post) {
   const sourcePath = `${post.dir}${post.file}`;
   const source = readFileSync(new URL(sourcePath, root));
   const { title, summary, body, figures } = renderMarkdownPost(source.toString('utf8'), `/${post.dir}`, post);
-  if (figures !== post.figures) throw new Error(`${post.id}: expected ${post.figures} captioned figures, found ${figures}`);
+  if (figures !== post.figures) throw new Error(`${post.id}: expected ${post.figures} figures, found ${figures}`);
   for (const path of [...internalLinks(body), ...internalLinks((post.resources ?? []).map(({ url }) => `href="${url}"`).join(''))]) {
     if (!routeExists(path)) throw new Error(`${post.id}: link to unknown route ${path}`);
   }
@@ -244,6 +227,7 @@ export function buildPostRecord(post) {
     ...(post.publication && { publication: post.publication }),
     ...(post.resources && { resources: post.resources }),
     ...(post.origin && { origin: post.origin }),
+    ...(post.fixedPalette !== undefined && { fixedPalette: post.fixedPalette }),
     body,
   };
 }

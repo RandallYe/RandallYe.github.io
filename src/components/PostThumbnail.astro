@@ -1,10 +1,10 @@
 ---
 import { themedPostFigure } from '../lib/post-figures';
 import { local } from '../lib/site-paths';
-interface Props { src?: string; alt?: string; }
-const { src, alt } = Astro.props;
+interface Props { src?: string; alt?: string; fixedPalette?: boolean; }
+const { src, alt, fixedPalette } = Astro.props;
 // Post SVG diagrams are inlined so they follow the theme toggle; other thumbnails stay images.
-const svg = src && alt ? themedPostFigure(src, alt, 'thumbnail') : undefined;
+const svg = src && alt ? themedPostFigure(src, alt, 'thumbnail', fixedPalette) : undefined;
 // Markdown-post SVGs are not published as files, so they must be inlined.
 if (src && !svg && /^\/posts\/.*\.svg$/.test(src)) throw new Error(`No source SVG for thumbnail ${src}`);
 ---

@@ -31,10 +31,10 @@ assert index.is_file()
 listing = Page(index)
 assert len(listing.images) == 3 and len(listing.figures) == 3, 'expected three legacy thumbnails and the three Markdown-post SVGs inlined'
 assert all(image.get('alt') and image.get('src', '').startswith(BASE) for image in listing.images)
-assert [figure.get('aria-label') for figure in listing.figures] == ['Figure 1. The formal analysis loop', 'Figure 1. From current strands to continuous assurance', 'Figure 1. The detailed QANAD framework']
+assert [figure.get('aria-label') for figure in listing.figures] == ['The formal analysis loop', 'Figure 1. From current strands to continuous assurance', 'Figure 1. The detailed QANAD framework']
 assert all(figure.get('role') == 'img' for figure in listing.figures)
 # Markdown-post folders are not published: figures are inlined, and the framework PDF is not retained.
-for folder in ['formal_analysis_loop', 'formal_AI_workflow', 'qanad_review_timeline']:
+for folder in ['Iterated_analysis_of_code_with_formal', 'formal_AI_workflow', 'qanad_review_timeline']:
     assert not (ROOT / 'posts' / folder).exists(), folder
 assert not list(ROOT.rglob('detailed_framework.*')), 'the framework PDF/SVG must not be published'
 assert not any('/posts/formal_AI_workflow/' in image.get('src', '') for image in listing.images)
@@ -51,25 +51,33 @@ for slug in ['formal-analysis-loop', 'temporal-logic', 'steady-state-probabiliti
         assert 'https://arxiv.org/abs/2411.03943' in page.links
     if slug == 'formal-analysis-loop':
         text = path.read_text()
-        # Two figures are inlined, so the loop can follow the theme toggle; no SVG is served.
+        # The author's two figures are inlined without captions and keep their dusk palette.
         assert len(page.figures) == 2
-        assert [figure.get('aria-label', '')[:9] for figure in page.figures] == ['Figure 1.', 'Figure 2.']
+        assert all(figure.get('data-fixed-palette') == 'true' for figure in page.figures)
+        assert all(figure.get('aria-label') for figure in page.figures)
+        assert page.figures[0].get('aria-label', '').startswith('A loop of six stages')
         assert all(figure.get('role') == 'img' and figure.get('viewbox') for figure in page.figures)
-        assert text.count('<figcaption>Figure ') == 2
+        assert text.count('<figcaption') == 0
+        assert 'fill="#1a0f1f"' in text and 'fill="#ff8fa3"' in text
+        assert ' style=' not in text and ' style="background' not in text
+        article = text.split('<article class="post-body"', 1)[1].split('</article>', 1)[0]
+        assert '<img' not in article
         assert '10 December 2026' in text and 'Date to be confirmed' not in text and 'katex-error' not in text
-        assert not (ROOT / 'posts' / 'formal_analysis_loop').exists()
-        assert not any('formal_analysis_loop' in image.get('src', '') for image in page.images)
+        assert not (ROOT / 'posts' / 'Iterated_analysis_of_code_with_formal').exists()
+        assert not any('Iterated_analysis_of_code_with_formal' in image.get('src', '') for image in page.images)
         assert page.math == 0
         for link in [
+            'https://github.com/IntersectMBO/ouroboros-consensus/tree/a030e37fe37dabe277ca5ff3addd06f798d13f38',
+            'https://github.com/IntersectMBO/ouroboros-consensus/tree/89d8569de16c99bbea4d160bdd728e5c5ddd64fc',
+            'https://github.com/IntersectMBO/ouroboros-network/tree/2f1c154f248659b89523d5679ca532f442e7ed2a',
             'https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/cardano_network_models/src/Network_CSP_Model/Cardano_network/LeiosFetchKernel/README.md',
-            'https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/cardano_network_models/src/Network_CSP_Model/ConnectionManagement/reviews/connection-management-identified-issues-summary.md',
-            'https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/cardano_network_models/src/Network_CSP_Model/ConnectionManagement/SourceReplay/README.md',
+            'https://github.com/input-output-hk/agda-cardano-common/tree/kangfeng/cardano_network_models/src/Network_CSP_Model/Cardano_network/LeiosFetchKernel/docs',
             'https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-repro-tests-89d8569de',
             'https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-fixes-89d8569de',
             'https://github.com/IntersectMBO/ouroboros-consensus/pull/2574',
-            BASE + 'research-projects/cardano-network-csp/',
-            BASE + 'research-projects/cardano-connection-manager/',
-            BASE + 'posts/ai-formal-software-engineering/',
+            'https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/cardano_network_models/src/Network_CSP_Model/ConnectionManagement/CM_Summary.md',
+            'https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/cardano_network_models/src/Network_CSP_Model/ConnectionManagement/reviews/connection-management-identified-issues-summary.md',
+            'https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/cardano_network_models/src/Network_CSP_Model/ConnectionManagement/SourceReplay/README.md',
         ]:
             assert link in page.links, link
     elif slug == 'temporal-logic':
@@ -135,7 +143,7 @@ home_text = (ROOT / 'index.html').read_text()
 assert BASE + 'posts/' in home.links and 'id="latest-post"' in home_text, 'home page should feature the latest post'
 # The new post's Figure 1 is the latest post's inline, theme-aware thumbnail.
 latest_card = home_text.split('id="latest-post"', 1)[1].split('</section>', 1)[0]
-assert len(home.figures) == 1 and home.figures[0].get('aria-label') == 'Figure 1. The formal analysis loop'
+assert len(home.figures) == 1 and home.figures[0].get('aria-label') == 'The formal analysis loop'
 assert 'visual-entry-figure' in latest_card and 'visual-entry-text' not in latest_card
 assert len(home.ids) == len(set(home.ids)), 'home: duplicate IDs'
 # The AI post leaves the homepage card but stays the newest AI-related entry in the list and in news.

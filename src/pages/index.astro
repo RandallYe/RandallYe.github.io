@@ -29,7 +29,7 @@ const selected = selectedIds.flatMap(id => publications.filter(paper => paper.id
   <section class="section" id="ongoing-work"><div class="section-heading"><div><p class="eyebrow">Current work at IOG and beyond</p><h2>Ongoing work</h2></div><a class="text-link" href={local('research-projects/')}>All ongoing work →</a></div><OngoingWork headingLevel="h3" /></section>
   {latestPost && <section class="section" id="latest-post"><div class="section-heading"><div><p class="eyebrow">Writing</p><h2>Latest post</h2></div><a class="text-link" href={local('posts/')}>All posts →</a></div>
     <article class:list={['visual-entry', { 'visual-entry-text': !latestPost.data.thumbnail }]}>
-      <PostThumbnail src={latestPost.data.thumbnail} alt={latestPost.data.thumbnailAlt} />
+      <PostThumbnail src={latestPost.data.thumbnail} alt={latestPost.data.thumbnailAlt} fixedPalette={latestPost.data.fixedPalette} />
       <div class="visual-entry-copy"><p class="eyebrow">{latestPost.data.dateLabel ?? <time datetime={latestPost.data.date}>{latestPost.data.date}</time>}</p><h3><a href={local(`posts/${latestPost.id}/`)}>{latestPost.data.title}</a></h3><p>{latestPost.data.summary}</p><a class="text-link" href={local(`posts/${latestPost.id}/`)}>Read the post →</a></div>
     </article>
   </section>}

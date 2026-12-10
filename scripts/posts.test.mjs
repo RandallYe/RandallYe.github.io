@@ -89,6 +89,9 @@ test('Markdown post rendering rejects unresolved figures and a missing standfirs
   assert.throws(() => renderMarkdownPost('# Title\n\n*Standfirst*\n\n![Figure](other.png)\n'), /relative image/);
   const { body } = renderMarkdownPost('# Title\n\n*Standfirst*\n\n![Figure 1. A](a.svg)\n\n*Figure 1. Caption.*\n', '/assets/');
   assert.equal(body, '<figure><img src="/assets/a.svg" alt="Figure 1. A"><figcaption>Figure 1. Caption.</figcaption></figure>\n');
+  // A figure may have descriptive alt text and no caption; no empty <figcaption> is emitted.
+  const uncaptioned = renderMarkdownPost('# Title\n\n*Standfirst*\n\n![A descriptive alt](a.svg)\n', '/assets/');
+  assert.equal(uncaptioned.body, '<figure><img src="/assets/a.svg" alt="A descriptive alt"></figure>');
 });
 
 test('the AI-FSE post is announced in news and linked from the ongoing work it discusses', () => {
@@ -128,70 +131,69 @@ test('AI-FSE figures inline with scoped IDs and every authored colour has a dark
   assert.throws(() => themeSvg('<svg xmlns="http://www.w3.org/2000/svg"><path marker-end="url(#missing)"/></svg>', 'bad', 'x'), /unknown ID/);
 });
 
-test('formal analysis loop figures inline with scoped IDs and every authored colour mapped', async () => {
+test('the author’s formal analysis loop figures keep their dusk palette in both themes', async () => {
   const { themeSvg } = await import('../src/lib/themed-svg.ts');
   const css = read('src/styles/global.css');
-  const dir = 'posts/formal_analysis_loop/';
-  const names = ['fig1-analysis-loop', 'fig2-two-rounds'];
+  const dir = 'posts/Iterated_analysis_of_code_with_formal/';
+  const names = ['formal-analysis-loop-ring', 'formal-analysis-loop-rounds-layers'];
   const page = names.map(name => {
     const source = read(`${dir}${name}.svg`);
-    const svg = themeSvg(source, `figure-${name}`, `Figure for ${name}`);
-    // Only IDs, references and the accessible name change; colours, geometry and text do not.
-    const strip = markup => markup.replace(/\s(?:id|aria-labelledby|aria-label|class)="[^"]*"/g, '').replace(/url\(#[^)]+\)/g, 'url()');
-    assert.equal(strip(svg), strip(source), name);
-    assert.ok(svg.startsWith(`<svg class="themed-figure" aria-label="Figure for ${name}" `));
-    for (const [, id] of svg.matchAll(/url\(#([^)]+)\)/g)) assert.ok(svg.includes(` id="${id}"`), id);
-    for (const [, attribute, colour] of source.matchAll(/\s(fill|stroke)="(#[0-9A-Fa-f]{6})"/g)) {
-      assert.ok(css.includes(`.themed-figure [${attribute}="${colour}"] { ${attribute}:var(--fig-`), `${name}: unmapped ${attribute} ${colour}`);
-    }
+    const svg = themeSvg(source, `figure-${name}`, 'The formal analysis loop', { fixedPalette: true });
+    assert.ok(!source.includes('style='), `${name}: the authored source has no inline styles`);
+    assert.equal((source.match(/paint-order="stroke"/g) ?? []).length, 1, `${name}: label halo uses a presentation attribute`);
+    // Only IDs, references and the accessible name change.
+    const strip = markup => markup
+      .replace(/\s(?:id|aria-labelledby|aria-label|class|data-fixed-palette)="[^"]*"/g, '')
+      .replace(/url\(#[^)]+\)/g, 'url()');
+    assert.equal(strip(svg), strip(source).trim(), name);
+    assert.ok(svg.startsWith('<svg class="themed-figure" data-fixed-palette="true" aria-label="The formal analysis loop" '), name);
+    assert.equal((svg.match(/aria-label=/g) ?? []).length, 1, `${name}: the source aria-label is replaced, not duplicated`);
+    assert.ok(!svg.includes('style='), `${name}: inline styles are not emitted`);
+    for (const [, id] of svg.matchAll(/(?:url\(#|href="#)([^)"]+)/g)) assert.ok(svg.includes(` id="${id}"`), id);
+    const colours = markup => [...markup.matchAll(/\s(fill|stroke)="(#[0-9A-Fa-f]{6}|none)"/g)].map(match => `${match[1]}=${match[2]}`);
+    assert.deepEqual(colours(svg), colours(source), `${name}: authored colours are preserved`);
     return svg;
   }).join('');
   const ids = [...page.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
   assert.equal(new Set(ids).size, ids.length);
+  // The fixed marker scopes the one override needed for the shared palette mapping.
+  assert.ok(css.includes(':root .themed-figure[data-fixed-palette] { --fig-paper:#FFFFFF; }'));
 });
 
-test('the formal analysis loop post is rebuilt from its Markdown with two inlined figures and recorded provenance', async () => {
+test('the formal analysis loop post is rebuilt from the author’s Markdown with two uncaptioned figures', async () => {
   const { MARKDOWN_POSTS, buildPostRecord, newestFirst } = await import('./migrate-markdown-post.mjs');
   const posts = JSON.parse(read('src/data/posts.json'));
   const post = posts.find(post => post.id === 'formal-analysis-loop');
   const config = MARKDOWN_POSTS.find(entry => entry.id === post.id);
+  const source = readFileSync(new URL(post.sourcePath, root));
+  assert.equal(post.sourcePath, 'posts/Iterated_analysis_of_code_with_formal/formal-analysis-loop.md');
+  assert.equal(post.sourceSha256, createHash('sha256').update(source).digest('hex'));
   assert.deepEqual(buildPostRecord(config), post);
   assert.deepEqual([...posts].sort(newestFirst), posts);
   assert.equal(posts[0].id, 'formal-analysis-loop');
-  // The source has no date; 10 December 2026 is the date the author asked for ("written today").
   assert.equal(post.date, '2026-12-10');
   assert.equal(post.dateLabel, '10 December 2026');
-  assert.equal(post.title, 'The formal analysis loop: AI reads, Agda models, Haskell tests, I decide');
-  assert.equal(post.summary, 'Six stages, two mechanical checks and two rounds of analysis on Cardano networking code.');
-  const figures = [...post.body.matchAll(/<figure><img src="(\/posts\/[^"]+\.svg)" alt="(Figure \d\. [^"]+)"><figcaption>/g)];
+  assert.equal(post.title, 'Formal analysis loop: AI reads, Agda models, Haskell tests, the team decides');
+  assert.equal(post.summary, 'Six stages, two independent checks on Cardano networking code, and a team that has the last word.');
+  const figures = [...post.body.matchAll(/<figure><img src="([^"]+)" alt="([^"]+)"><\/figure>/g)];
   assert.equal(figures.length, 2);
-  assert.deepEqual(figures.map(([, src]) => src), ['/posts/formal_analysis_loop/fig1-analysis-loop.svg', '/posts/formal_analysis_loop/fig2-two-rounds.svg']);
+  assert.equal((post.body.match(/<figcaption/g) ?? []).length, 0);
+  assert.deepEqual(figures.map(([, src]) => src), [
+    '/posts/Iterated_analysis_of_code_with_formal/formal-analysis-loop-ring.svg',
+    '/posts/Iterated_analysis_of_code_with_formal/formal-analysis-loop-rounds-layers.svg',
+  ]);
   for (const [, src] of figures) assert.ok(existsSync(new URL(src.slice(1), root)), src);
   assert.ok(!/<h1\b/.test(post.body));
   assert.equal((post.body.match(/<table>/g) || []).length, 2);
   assert.ok(post.body.includes('<h2 id="where-each-analysis-stands">'));
   assert.ok(post.body.includes('<h2 id="what-the-checks-do-not-establish">'));
-  assert.equal(post.thumbnail, '/posts/formal_analysis_loop/fig1-analysis-loop.svg');
-  assert.equal(post.thumbnailAlt, 'Figure 1. The formal analysis loop');
-  assert.deepEqual(post.resources.map(({ label }) => label), [
-    'LeiosFetch analysis notes (agda-cardano-common)',
-    'Findings register: connection manager',
-    'Haskell replays: connection manager',
-    'Reproduction test branch',
-    'Fix branch',
-    'Upstream PR #2574',
-    'Ongoing work: Cardano network CSP',
-    'Ongoing work: Cardano connection manager',
-    'Related post: AI and formal methods',
-  ]);
-  assert.deepEqual(post.resources.slice(-3).map(({ url }) => url), ['/research-projects/cardano-network-csp/', '/research-projects/cardano-connection-manager/', '/posts/ai-formal-software-engineering/']);
-  assert.equal(post.origin.path, 'posts/Formal_Analysis_loop.html');
-  assert.equal(post.origin.sha256, '33ae113d3be9d857658f40973f33f8a10d102f68d4900a2c73fa8cc62bae7951');
-  assert.match(post.origin.note, /supplied one-page HTML explainer/);
-  // The supplied HTML is kept untracked as provenance and still matches its recorded hash.
-  const original = readFileSync(new URL(post.origin.path, root));
-  assert.equal(createHash('sha256').update(original).digest('hex'), post.origin.sha256);
-  assert.deepEqual(post.origin.additions, ['posts/formal_analysis_loop/fig1-analysis-loop.svg', 'posts/formal_analysis_loop/fig2-two-rounds.svg'].map(path => ({ path, sha256: createHash('sha256').update(readFileSync(new URL(path, root))).digest('hex') })));
+  assert.equal(post.thumbnail, '/posts/Iterated_analysis_of_code_with_formal/formal-analysis-loop-ring.svg');
+  assert.equal(post.thumbnailAlt, 'The formal analysis loop');
+  assert.equal(post.fixedPalette, true);
+  // The author's own copy needs no provenance note and lists its links inline.
+  assert.ok(!('resources' in post) && !('origin' in post));
+  assert.ok(post.body.includes('https://github.com/IntersectMBO/ouroboros-network/tree/2f1c154f248659b89523d5679ca532f442e7ed2a'));
+  assert.ok(!post.body.includes('style='));
 });
 
 test('AI-FSE further reading points to the site\'s Ongoing work routes', async () => {

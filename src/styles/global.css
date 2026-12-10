@@ -502,6 +502,10 @@ h1 span {
 .themed-figure [fill="#99CCFF"] { fill:var(--fig-sky-bg); }
 .themed-figure [fill="#CFEDC0"] { fill:var(--fig-green-bg); }
 .themed-figure [fill="#FFCCCC"] { fill:var(--fig-rose-bg); }
+/* The author's formal analysis loop diagrams keep their authored dusk palette in both themes.
+   White is the only authored colour that collides with the shared mapping, so pin it here;
+   this selector has the same specificity as the dark-theme blocks above and comes later. */
+:root .themed-figure[data-fixed-palette] { --fig-paper:#FFFFFF; }
 /* Inline SVG thumbnails are contained and centred on the panel, whatever their aspect ratio. */
 .visual-entry-figure { display:flex; align-items:center; justify-content:center; overflow:hidden; padding:.4rem; }
 .visual-entry-figure .themed-figure { max-height:100%; }

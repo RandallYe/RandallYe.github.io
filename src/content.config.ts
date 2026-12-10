@@ -85,7 +85,7 @@ const posts = defineCollection({
     id: slug, title: z.string(), date: z.string(), dateLabel: z.string().optional(),
     // Orders posts that share a date: higher was published later and comes first (default 0).
     sameDayOrder: z.number().int().optional(),
-    summary: z.string(), math: z.boolean(), sourcePath: z.string(), sourceSha256: z.string(),
+    summary: z.string(), math: z.boolean(), fixedPalette: z.boolean().optional(), sourcePath: z.string(), sourceSha256: z.string(),
     // A post without a figure of its own has no thumbnail; the three fields come together.
     thumbnail: resourceUrl.optional(), thumbnailAlt: z.string().min(1).optional(), thumbnailSource: z.string().min(1).optional(),
     // The paper a post is about; its author list supplies the post's co-authors.
