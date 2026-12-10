@@ -489,6 +489,7 @@ h1 span {
 .themed-figure [fill="#334155"] { fill:var(--fig-text); }
 .themed-figure [fill="#475569"] { fill:var(--fig-text-muted); }
 .themed-figure [fill="#287D78"] { fill:var(--fig-teal); }
+.themed-figure [stroke="#FFFFFF"] { stroke:var(--fig-paper); }
 .themed-figure [stroke="#64748B"] { stroke:var(--fig-line); }
 .themed-figure [stroke="#CBD5E1"] { stroke:var(--fig-frame); }
 .themed-figure [stroke="#287D78"] { stroke:var(--fig-teal); }

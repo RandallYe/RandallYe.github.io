@@ -48,6 +48,36 @@ export const MARKDOWN_POSTS = [
       additions: [{ path: 'posts/qanad_review_timeline/detailed_framework.svg', sha256: '5e0d8ddbe44f39a0a03f5e821b3f748ed1e4afd65c1f7f86fefd4b9221a10aa1' }],
     },
   },
+  {
+    id: 'formal-analysis-loop',
+    dir: 'posts/formal_analysis_loop/',
+    file: 'formal-analysis-loop.md',
+    date: '2026-12-10',
+    dateLabel: '10 December 2026',
+    math: false,
+    figures: 2,
+    thumbnail: { file: 'fig1-analysis-loop.svg', alt: 'Figure 1. The formal analysis loop' },
+    resources: [
+      { label: 'LeiosFetch analysis notes (agda-cardano-common)', url: 'https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/cardano_network_models/src/Network_CSP_Model/Cardano_network/LeiosFetchKernel/README.md' },
+      { label: 'Findings register: connection manager', url: 'https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/cardano_network_models/src/Network_CSP_Model/ConnectionManagement/reviews/connection-management-identified-issues-summary.md' },
+      { label: 'Haskell replays: connection manager', url: 'https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/cardano_network_models/src/Network_CSP_Model/ConnectionManagement/SourceReplay/README.md' },
+      { label: 'Reproduction test branch', url: 'https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-repro-tests-89d8569de' },
+      { label: 'Fix branch', url: 'https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-fixes-89d8569de' },
+      { label: 'Upstream PR #2574', url: 'https://github.com/IntersectMBO/ouroboros-consensus/pull/2574' },
+      { label: 'Ongoing work: Cardano network CSP', url: '/research-projects/cardano-network-csp/' },
+      { label: 'Ongoing work: Cardano connection manager', url: '/research-projects/cardano-connection-manager/' },
+      { label: 'Related post: AI and formal methods', url: '/posts/ai-formal-software-engineering/' },
+    ],
+    origin: {
+      path: 'posts/Formal_Analysis_loop.html',
+      sha256: '33ae113d3be9d857658f40973f33f8a10d102f68d4900a2c73fa8cc62bae7951',
+      note: "Converted at the author's request from a supplied one-page HTML explainer (SHA-256 33ae113d3be9d857658f40973f33f8a10d102f68d4900a2c73fa8cc62bae7951) prepared as a methods note: the prose was rewritten in the author's first-person voice, the two script-rendered diagrams were redrawn as theme-aware static SVGs, and figures and links were adapted to the post format. No technical claim, number or status was changed.",
+      additions: [
+        { path: 'posts/formal_analysis_loop/fig1-analysis-loop.svg', sha256: '9cade2030682cf88ef2283468024091c02c21876076c3b183177dd0c4cabc9b6' },
+        { path: 'posts/formal_analysis_loop/fig2-two-rounds.svg', sha256: '3fcf349dd3a869649fee50631a2881bb0c3cd6495f4e0bb5b0a3e5457cf5d053' },
+      ],
+    },
+  },
 ];
 
 const slugify = text => text.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[#a-z0-9]+;/g, '')
@@ -179,10 +209,12 @@ export function internalLinks(body) {
   });
 }
 
-// A route exists when a static page or a research-project note backs it.
+// A route exists when a static page, a research-project note or an authored post backs it.
 export function routeExists(path) {
   const project = path.match(/^\/research-projects\/([a-z0-9-]+)\/$/);
   if (project) return existsSync(new URL(`src/content/research-projects/${project[1]}.md`, root));
+  const post = path.match(/^\/posts\/([a-z0-9-]+)\/$/);
+  if (post) return MARKDOWN_POSTS.some(({ id }) => id === post[1]);
   return existsSync(new URL(`src/pages${path}index.astro`, root));
 }
 

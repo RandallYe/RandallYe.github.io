@@ -17,7 +17,7 @@ robots = (ROOT / 'robots.txt').read_text()
 assert f'Sitemap: {SITE}{BASE}sitemap.xml' in robots, robots
 
 locs = re.findall(r'<loc>([^<]+)</loc>', (ROOT / 'sitemap.xml').read_text())
-assert len(locs) == 36, len(locs)
+assert len(locs) == 37, len(locs)
 assert f'{SITE}{BASE}' in locs and f'{SITE}{BASE}publications/' in locs
 for loc in locs:
     assert loc.startswith(SITE + BASE), loc

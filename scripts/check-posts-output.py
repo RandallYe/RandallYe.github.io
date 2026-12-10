@@ -29,16 +29,16 @@ class Page(HTMLParser):
 index = ROOT / 'posts/index.html'
 assert index.is_file()
 listing = Page(index)
-assert len(listing.images) == 3 and len(listing.figures) == 2, 'expected one thumbnail per post, the two Markdown-post SVGs inlined'
+assert len(listing.images) == 3 and len(listing.figures) == 3, 'expected three legacy thumbnails and the three Markdown-post SVGs inlined'
 assert all(image.get('alt') and image.get('src', '').startswith(BASE) for image in listing.images)
-assert [figure.get('aria-label') for figure in listing.figures] == ['Figure 1. From current strands to continuous assurance', 'Figure 1. The detailed QANAD framework']
+assert [figure.get('aria-label') for figure in listing.figures] == ['Figure 1. The formal analysis loop', 'Figure 1. From current strands to continuous assurance', 'Figure 1. The detailed QANAD framework']
 assert all(figure.get('role') == 'img' for figure in listing.figures)
 # Markdown-post folders are not published: figures are inlined, and the framework PDF is not retained.
-for folder in ['formal_AI_workflow', 'qanad_review_timeline']:
+for folder in ['formal_analysis_loop', 'formal_AI_workflow', 'qanad_review_timeline']:
     assert not (ROOT / 'posts' / folder).exists(), folder
 assert not list(ROOT.rglob('detailed_framework.*')), 'the framework PDF/SVG must not be published'
 assert not any('/posts/formal_AI_workflow/' in image.get('src', '') for image in listing.images)
-for slug in ['temporal-logic', 'steady-state-probabilities', 'sefm-datamod-report', 'ai-formal-software-engineering', 'qanad-review-timeline']:
+for slug in ['formal-analysis-loop', 'temporal-logic', 'steady-state-probabilities', 'sefm-datamod-report', 'ai-formal-software-engineering', 'qanad-review-timeline']:
     assert BASE + f'posts/{slug}/' in listing.links
     path = ROOT / f'posts/{slug}/index.html'
     page = Page(path)
@@ -49,6 +49,29 @@ for slug in ['temporal-logic', 'steady-state-probabilities', 'sefm-datamod-repor
         assert all(image['src'].startswith(BASE + 'posts/SEFM_DataMod/') for image in page.images)
         assert 'https://arxiv.org/abs/2410.00676' in page.links
         assert 'https://arxiv.org/abs/2411.03943' in page.links
+    if slug == 'formal-analysis-loop':
+        text = path.read_text()
+        # Two figures are inlined, so the loop can follow the theme toggle; no SVG is served.
+        assert len(page.figures) == 2
+        assert [figure.get('aria-label', '')[:9] for figure in page.figures] == ['Figure 1.', 'Figure 2.']
+        assert all(figure.get('role') == 'img' and figure.get('viewbox') for figure in page.figures)
+        assert text.count('<figcaption>Figure ') == 2
+        assert '10 December 2026' in text and 'Date to be confirmed' not in text and 'katex-error' not in text
+        assert not (ROOT / 'posts' / 'formal_analysis_loop').exists()
+        assert not any('formal_analysis_loop' in image.get('src', '') for image in page.images)
+        assert page.math == 0
+        for link in [
+            'https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/cardano_network_models/src/Network_CSP_Model/Cardano_network/LeiosFetchKernel/README.md',
+            'https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/cardano_network_models/src/Network_CSP_Model/ConnectionManagement/reviews/connection-management-identified-issues-summary.md',
+            'https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/cardano_network_models/src/Network_CSP_Model/ConnectionManagement/SourceReplay/README.md',
+            'https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-repro-tests-89d8569de',
+            'https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-fixes-89d8569de',
+            'https://github.com/IntersectMBO/ouroboros-consensus/pull/2574',
+            BASE + 'research-projects/cardano-network-csp/',
+            BASE + 'research-projects/cardano-connection-manager/',
+            BASE + 'posts/ai-formal-software-engineering/',
+        ]:
+            assert link in page.links, link
     elif slug == 'temporal-logic':
         assert all(image['src'].startswith(BASE + 'old_entry/') for image in page.images)
     elif slug == 'ai-formal-software-engineering':
@@ -105,21 +128,22 @@ assert alias.exists()
 redirect_page = Page(alias)
 redirect = next((href for href in redirect_page.links if 'sefm-datamod-report' in href), None)
 assert redirect and urljoin(BASE + 'Posts/SEFM_DataMod/cheddar_updates.html', redirect) == BASE + 'posts/sefm-datamod-report/'
-latest = BASE + 'posts/ai-formal-software-engineering/'
+latest = BASE + 'posts/formal-analysis-loop/'
+ai = BASE + 'posts/ai-formal-software-engineering/'
 home = Page(ROOT / 'index.html')
 home_text = (ROOT / 'index.html').read_text()
 assert BASE + 'posts/' in home.links and 'id="latest-post"' in home_text, 'home page should feature the latest post'
-# The AI post's Figure 1 is the latest post's inline, theme-aware thumbnail.
+# The new post's Figure 1 is the latest post's inline, theme-aware thumbnail.
 latest_card = home_text.split('id="latest-post"', 1)[1].split('</section>', 1)[0]
-assert len(home.figures) == 1 and home.figures[0].get('aria-label') == 'Figure 1. From current strands to continuous assurance'
+assert len(home.figures) == 1 and home.figures[0].get('aria-label') == 'Figure 1. The formal analysis loop'
 assert 'visual-entry-figure' in latest_card and 'visual-entry-text' not in latest_card
 assert len(home.ids) == len(set(home.ids)), 'home: duplicate IDs'
-assert latest in Page(ROOT / 'news/index.html').links
-# Two posts share 1 December 2026; `sameDayOrder` puts the AI post first on the list and the homepage.
+# The AI post leaves the homepage card but stays the newest AI-related entry in the list and in news.
+assert ai in Page(ROOT / 'news/index.html').links
 qanad = BASE + 'posts/qanad-review-timeline/'
-assert latest in home.links and qanad not in home.links
-assert listing.links.index(latest) < listing.links.index(qanad)
+assert latest in home.links and ai not in home.links and qanad not in home.links
+assert listing.links.index(latest) < listing.links.index(ai) < listing.links.index(qanad)
 assert qanad in Page(ROOT / 'news/index.html').links and qanad in Page(ROOT / 'publications/index.html').links
 for project in ['csp-agda-interaction-trees', 'cardano-network-csp', 'cardano-trace-verifier', 'cardano-connection-manager']:
-    assert latest in Page(ROOT / f'research-projects/{project}/index.html').links, project
-print(f'Post output checks passed at {BASE}: five posts, the QANAD timeline, framework figure, thumbnail and links, inline theme-aware SVG figures and thumbnails (no published Markdown-post folders), the AI post as the homepage latest post, Ongoing work further reading, news and ongoing-work links, original figures/references, native MathML and archive exclusions.')
+    assert ai in Page(ROOT / f'research-projects/{project}/index.html').links, project
+print(f'Post output checks passed at {BASE}: six posts, the QANAD timeline, framework figure, thumbnail and links, inline theme-aware SVG figures and thumbnails (no published Markdown-post folders), the formal analysis loop as the homepage latest post, Ongoing work further reading, news and ongoing-work links, original figures/references, native MathML and archive exclusions.')

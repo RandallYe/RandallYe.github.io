@@ -5,9 +5,9 @@ import { createHash } from 'node:crypto';
 const root = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8');
 
-test('posts contain the two selected archive articles, the SEFM/DataMod report and two authored Markdown posts', () => {
+test('posts contain the two selected archive articles, the SEFM/DataMod report and three authored Markdown posts', () => {
   const posts = JSON.parse(read('src/data/posts.json'));
-  assert.deepEqual(posts.map(post => post.id).sort(), ['ai-formal-software-engineering', 'qanad-review-timeline', 'sefm-datamod-report', 'steady-state-probabilities', 'temporal-logic']);
+  assert.deepEqual(posts.map(post => post.id).sort(), ['ai-formal-software-engineering', 'formal-analysis-loop', 'qanad-review-timeline', 'sefm-datamod-report', 'steady-state-probabilities', 'temporal-logic']);
   const audit = JSON.parse(read('docs/old-entry-inventory.json'));
   for (const post of posts) {
     if (post.sourcePath.startsWith('post/')) {
@@ -128,6 +128,72 @@ test('AI-FSE figures inline with scoped IDs and every authored colour has a dark
   assert.throws(() => themeSvg('<svg xmlns="http://www.w3.org/2000/svg"><path marker-end="url(#missing)"/></svg>', 'bad', 'x'), /unknown ID/);
 });
 
+test('formal analysis loop figures inline with scoped IDs and every authored colour mapped', async () => {
+  const { themeSvg } = await import('../src/lib/themed-svg.ts');
+  const css = read('src/styles/global.css');
+  const dir = 'posts/formal_analysis_loop/';
+  const names = ['fig1-analysis-loop', 'fig2-two-rounds'];
+  const page = names.map(name => {
+    const source = read(`${dir}${name}.svg`);
+    const svg = themeSvg(source, `figure-${name}`, `Figure for ${name}`);
+    // Only IDs, references and the accessible name change; colours, geometry and text do not.
+    const strip = markup => markup.replace(/\s(?:id|aria-labelledby|aria-label|class)="[^"]*"/g, '').replace(/url\(#[^)]+\)/g, 'url()');
+    assert.equal(strip(svg), strip(source), name);
+    assert.ok(svg.startsWith(`<svg class="themed-figure" aria-label="Figure for ${name}" `));
+    for (const [, id] of svg.matchAll(/url\(#([^)]+)\)/g)) assert.ok(svg.includes(` id="${id}"`), id);
+    for (const [, attribute, colour] of source.matchAll(/\s(fill|stroke)="(#[0-9A-Fa-f]{6})"/g)) {
+      assert.ok(css.includes(`.themed-figure [${attribute}="${colour}"] { ${attribute}:var(--fig-`), `${name}: unmapped ${attribute} ${colour}`);
+    }
+    return svg;
+  }).join('');
+  const ids = [...page.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length);
+});
+
+test('the formal analysis loop post is rebuilt from its Markdown with two inlined figures and recorded provenance', async () => {
+  const { MARKDOWN_POSTS, buildPostRecord, newestFirst } = await import('./migrate-markdown-post.mjs');
+  const posts = JSON.parse(read('src/data/posts.json'));
+  const post = posts.find(post => post.id === 'formal-analysis-loop');
+  const config = MARKDOWN_POSTS.find(entry => entry.id === post.id);
+  assert.deepEqual(buildPostRecord(config), post);
+  assert.deepEqual([...posts].sort(newestFirst), posts);
+  assert.equal(posts[0].id, 'formal-analysis-loop');
+  // The source has no date; 10 December 2026 is the date the author asked for ("written today").
+  assert.equal(post.date, '2026-12-10');
+  assert.equal(post.dateLabel, '10 December 2026');
+  assert.equal(post.title, 'The formal analysis loop: AI reads, Agda models, Haskell tests, I decide');
+  assert.equal(post.summary, 'Six stages, two mechanical checks and two rounds of analysis on Cardano networking code.');
+  const figures = [...post.body.matchAll(/<figure><img src="(\/posts\/[^"]+\.svg)" alt="(Figure \d\. [^"]+)"><figcaption>/g)];
+  assert.equal(figures.length, 2);
+  assert.deepEqual(figures.map(([, src]) => src), ['/posts/formal_analysis_loop/fig1-analysis-loop.svg', '/posts/formal_analysis_loop/fig2-two-rounds.svg']);
+  for (const [, src] of figures) assert.ok(existsSync(new URL(src.slice(1), root)), src);
+  assert.ok(!/<h1\b/.test(post.body));
+  assert.equal((post.body.match(/<table>/g) || []).length, 2);
+  assert.ok(post.body.includes('<h2 id="where-each-analysis-stands">'));
+  assert.ok(post.body.includes('<h2 id="what-the-checks-do-not-establish">'));
+  assert.equal(post.thumbnail, '/posts/formal_analysis_loop/fig1-analysis-loop.svg');
+  assert.equal(post.thumbnailAlt, 'Figure 1. The formal analysis loop');
+  assert.deepEqual(post.resources.map(({ label }) => label), [
+    'LeiosFetch analysis notes (agda-cardano-common)',
+    'Findings register: connection manager',
+    'Haskell replays: connection manager',
+    'Reproduction test branch',
+    'Fix branch',
+    'Upstream PR #2574',
+    'Ongoing work: Cardano network CSP',
+    'Ongoing work: Cardano connection manager',
+    'Related post: AI and formal methods',
+  ]);
+  assert.deepEqual(post.resources.slice(-3).map(({ url }) => url), ['/research-projects/cardano-network-csp/', '/research-projects/cardano-connection-manager/', '/posts/ai-formal-software-engineering/']);
+  assert.equal(post.origin.path, 'posts/Formal_Analysis_loop.html');
+  assert.equal(post.origin.sha256, '33ae113d3be9d857658f40973f33f8a10d102f68d4900a2c73fa8cc62bae7951');
+  assert.match(post.origin.note, /supplied one-page HTML explainer/);
+  // The supplied HTML is kept untracked as provenance and still matches its recorded hash.
+  const original = readFileSync(new URL(post.origin.path, root));
+  assert.equal(createHash('sha256').update(original).digest('hex'), post.origin.sha256);
+  assert.deepEqual(post.origin.additions, ['posts/formal_analysis_loop/fig1-analysis-loop.svg', 'posts/formal_analysis_loop/fig2-two-rounds.svg'].map(path => ({ path, sha256: createHash('sha256').update(readFileSync(new URL(path, root))).digest('hex') })));
+});
+
 test('AI-FSE further reading points to the site\'s Ongoing work routes', async () => {
   const { internalLinks, routeExists } = await import('./migrate-markdown-post.mjs');
   const { assertInternalRoutes } = await import('../src/lib/route-check.ts');
@@ -160,7 +226,7 @@ test('the QANAD post is an edited copy with recorded provenance, rebuilt from it
   // QANAD shares its date with the AI post, which is featured and so comes first.
   assert.equal(post.sameDayOrder, undefined);
   assert.equal(posts.find(entry => entry.id === 'ai-formal-software-engineering').sameDayOrder, 1);
-  assert.deepEqual(posts.slice(0, 2).map(entry => entry.id), ['ai-formal-software-engineering', 'qanad-review-timeline']);
+  assert.deepEqual(posts.slice(0, 2).map(entry => entry.id), ['formal-analysis-loop', 'ai-formal-software-engineering']);
   const source = readFileSync(new URL(post.sourcePath, root));
   assert.equal(post.title, 'Three years, two journals, one paper: the revision history of QANAD');
   assert.equal(post.summary, 'From a "comprehensive verification framework" to a precisely scoped model-driven tool.');

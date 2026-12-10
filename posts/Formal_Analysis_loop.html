@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formal Analysis Loop</title>
+<meta name="claude:search" content="A one-page explainer of a feedback loop for analysing Cardano networking code with AI agents, Agda models and Haskell tests. A ring diagram shows six stages from pinning an upstream commit to re-checking, and a layered 3-D diagram stacks two rounds of the LeiosFetch analysis at two pinned commits, marking what changed at each stage and how the consensus team takes part. Tables map each stage to the LeiosFetch and connection manager analyses, with links to models, write-ups, test and fix branches.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical method note shown to colleagues
+   IDEA a lab protocol card: one loop, each station closed by a check
+   PICTURE the loop itself, six stations on a ring; then two rounds stacked as layers, with the team beside them
+   COLOUR plum-black ground, white ink, rose for mechanical checks and changes, dusk for AI work
+   TYPE Inter Tight 300/600 display + Inter text
+   LAYOUT title and finding across the top, ring full width beneath, layered rounds, then tables and two status columns; stacks below 600px */
+:root{color-scheme:dark;--bg:#1a0f1f;--ink:#ffffff;--mute:#cdbfd6;--rose:#ff8fa3;--dusk:#8f7aa8;--line:#4a3553;--panel:#24162b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--rose)}
+a:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:300 clamp(34px,5vw,52px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font:600 clamp(22px,2.6vw,28px)/1.15 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
+h3{font:600 18px/1.3 Inter,sans-serif;margin:0 0 6px}
+.lede{font-size:17px;max-width:68ch;color:var(--mute);margin:0 0 18px}
+.lede b{color:var(--ink);font-weight:600}
+.keys{display:flex;flex-wrap:wrap;gap:10px 22px;margin:0 0 8px;padding:0;list-style:none;font-size:14px}
+.keys li{display:flex;align-items:center;gap:8px}
+.chip{width:22px;height:14px;border-radius:4px;flex:none}
+.c-me{background:#fff}
+.c-ai{background:var(--dusk)}
+.c-chk{background:var(--rose)}
+.c-up{border:1.5px dashed #fff}
+.c-d{height:0;border-top:2px dashed var(--rose);border-radius:0}
+.scroll{overflow-x:auto}
+.ring{min-width:880px;width:100%;height:auto;display:block}
+.layers{min-width:960px;width:100%;height:auto;display:block}
+figure{margin:8px 0 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px;max-width:80ch}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-top:1px solid var(--line)}
+thead th{font-weight:600;color:var(--mute);border-top:0;font-size:14px}
+td:first-child{font-weight:600;white-space:nowrap}
+td b{color:var(--rose);font-weight:600}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:999px;margin:0 4px 4px 0;white-space:nowrap}
+.t-me{background:#fff;color:var(--bg)}
+.t-ai{background:var(--dusk);color:#fff}
+.t-chk{background:var(--rose);color:var(--bg)}
+.t-up{border:1px dashed #fff}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 22px}
+.card ul{margin:8px 0 0;padding-left:20px}
+.card li{margin:4px 0}
+.status{font-size:14px;color:var(--mute);margin:0 0 6px}
+.links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:15px}
+.limits li{margin:6px 0;max-width:80ch}
+.sub{color:var(--mute);max-width:72ch;margin:0 0 10px}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;color:#f3e6f7}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:block;border:0;padding:4px 0;white-space:normal}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute);font-weight:400}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+<h1>Formal analysis loop: AI reads, Agda models, Haskell tests, the team decides</h1>
+<p class="lede">Two mechanical checks close each finding before it reaches an upstream team: <b>the Agda typechecker</b> accepts a model that exhibits the defect and a fixed variant that avoids it, and <b>a Haskell test</b> fails at the pinned commit and passes with the proposed fix. A new upstream commit sends the work round the loop again.</p>
+<ul class="keys" aria-label="Legend">
+<li><span class="chip c-me"></span>Me: choose, verify, write, decide</li>
+<li><span class="chip c-ai"></span>AI agents (Codex, Claude): read, draft, implement, review</li>
+<li><span class="chip c-chk"></span>Mechanical check, independent of anyone's judgement</li>
+<li><span class="chip c-up"></span>Upstream code and team</li>
+</ul>
+<figure>
+<div class="scroll"><svg id="ring" class="ring" viewBox="0 0 1040 640" role="img" aria-label="A loop of six stages: pin upstream, read then verify, Agda model, Haskell test, write-up and PR, recheck, then back to pin. Rework arrows return failed models and tests, and a new pin sends work back to the model."></svg></div>
+<figcaption>Solid arrows are the main path. Curved arrows inside the ring are rework: a disputed finding returns to verification, and a new pin returns to the model. Small loops on the two check stations mean the check rejected the work.</figcaption>
+</figure>
+</div>
+</header>
+
+<section class="band" id="rounds">
+<div class="wrap">
+<h2>LeiosFetch, two rounds: the code moved, the findings did not</h2>
+<p class="sub">Round 1 analysed consensus at <code>a030e37fe</code>. The team then moved <code>main</code> on by 13 commits to <code>89d8569de</code>, which started round 2. Each layer runs stages 1 to 5 of the loop. Stage 6, the recheck, is the climb from one layer to the next.</p>
+<ul class="keys" aria-label="Legend for the layers">
+<li><span class="chip c-d"></span>What changed at that stage between rounds</li>
+<li><span class="chip c-up"></span>Consensus team and its <code>main</code></li>
+</ul>
+<figure>
+<div class="scroll"><svg id="layers" class="layers" viewBox="0 0 1160 690" role="img" aria-label="Two stacked layers, round 1 at a030e37fe below and round 2 at 89d8569de above, each with five stations: pin, read and verify, Agda model, Haskell test, write-up and PR. Dashed links join each station to its counterpart, labelled with what changed. On the right the consensus team supplies main to stage 1 of each round, receives write-ups and fixes, and returns PR 2574 for F1."></svg></div>
+<figcaption>Round 2 reused the round 1 models and tests unchanged in meaning: only citations, one test helper and the fixes are new. The team appears twice in the loop: its new <code>main</code> started round 2, and its PR #2574 answers F1.</figcaption>
+</figure>
+<div class="scroll" style="margin-top:18px">
+<table class="stack">
+<thead><tr><th>Stage</th><th>Round 1, <code>a030e37fe</code></th><th>Round 2, <code>89d8569de</code>: what changed</th></tr></thead>
+<tbody>
+<tr><td>1 Pin</td><td><a href="https://github.com/IntersectMBO/ouroboros-consensus/tree/a030e37fe37dabe277ca5ff3addd06f798d13f38"><code>a030e37fe</code></a></td><td><b>New pin</b> <a href="https://github.com/IntersectMBO/ouroboros-consensus/tree/89d8569de16c99bbea4d160bdd728e5c5ddd64fc"><code>89d8569de</code></a>, 13 commits later: transaction requests use a sparse bitmap, the LeiosNotify server collects one completion per step, and <code>nextLeiosFetchJob</code> gains an invariant-violation throw.</td></tr>
+<tr><td>2 Read, verify</td><td>Ten candidates read; F1, F2, F3, F5 and F10 kept, F8b found beside F5.</td><td><b>Only the diff read.</b> All six findings' code paths are unchanged. The two new throw paths are unreachable: at most 17,142 references fit in an endorser block, below the bitmap's 17,152.</td></tr>
+<tr><td>3 Agda model</td><td>Models <code>Acquire</code>, <code>Unservable</code>, <code>StopAtDepth</code>, <code>StaleQueue</code> and decision-kernel guarantees G1 to G4, typechecked.</td><td><b>Comments only.</b> No definition changed; 127 line citations re-pinned across 21 files, and the 16 touched modules typecheck again.</td></tr>
+<tr><td>4 Haskell test</td><td>16 Repro tests fail at the pin (14 of 109, 2 of 81); temporary local patches make them pass.</td><td><b>Same 16 fail</b> (14 of 111, 2 of 81) after one helper line was adapted to the new bitmap. Running the whole suite with the patches showed the F10 stand-in broke an existing test.</td></tr>
+<tr><td>5 Write-up, PR</td><td>Five write-ups with Reproduction sections; fixes exist only as local patches.</td><td><b>Real fixes</b> for F1, F3, F5 and F8b on a branch, reviewed by a separate agent. A mutation check showed the F1 repro test could not show the fix, so it became an IOSimPOR property. 7 of 353 tests still fail, all F2 and F10, which wait for a team decision.</td></tr>
+<tr><td>Consensus team</td><td>Owns <code>main</code> at <code>a030e37fe</code>; receives the write-ups and tests.</td><td><b>Moved <code>main</code></b>, which started round 2, and <b>opened <a href="https://github.com/IntersectMBO/ouroboros-consensus/pull/2574">PR #2574</a></b> fixing F1, with the reproduction adapted into IOSimPOR properties. Our review found the fix correct, and a mutation check confirmed its tests: all three properties fail with the fix removed, each only for its own call site.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band" id="stages">
+<div class="wrap">
+<h2>Each stage, who does it, and what closes it</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Stage</th><th>Who</th><th>Closed when</th><th>LeiosFetch</th><th>Connection manager</th></tr></thead>
+<tbody>
+<tr><td>1 Pin</td><td><span class="tag t-up">upstream</span></td><td>A fixed commit is named, so every citation is reproducible.</td><td>ouroboros-consensus <code>a030e37fe</code>, then <a href="https://github.com/IntersectMBO/ouroboros-consensus/tree/89d8569de16c99bbea4d160bdd728e5c5ddd64fc"><code>89d8569de</code></a></td><td>ouroboros-network <a href="https://github.com/IntersectMBO/ouroboros-network/tree/2f1c154f248659b89523d5679ca532f442e7ed2a"><code>2f1c154f</code></a>, selected by consensus <code>2e44d98a</code>; migrated from the earlier pin <code>96ee6e0e</code></td></tr>
+<tr><td>2 Read, verify</td><td><span class="tag t-ai">AI</span><span class="tag t-me">me</span></td><td>Every claimed defect is checked against the cited lines, and the false ones are dropped.</td><td>Ten candidates. F1, F2, F3, F5 and F10 kept; F4 folded into F5; F6 to F8 judged not to be issues. At the new pin all kept findings still hold.</td><td>Source audit and mapping: 90 of 90 selected primitive contracts; 99 branch rows, 67 implemented, 19 contracted, 13 excluded, none missing.</td></tr>
+<tr><td>3 Agda model</td><td><span class="tag t-ai">AI</span><span class="tag t-chk">typecheck</span></td><td>The model typechecks, shows a trace of the defect, and proves the fixed variant avoids it.</td><td>Models <code>Acquire</code>, <code>Unservable</code>, <code>StopAtDepth</code>, <code>StaleQueue</code>, each as built and fixed; decision-kernel guarantees G1 to G4.</td><td>Supervised model of CM, inbound and outbound governors, Server admission and handlers. Proofs CM-P-07, 08, 11, 22, 23; finite witnesses; bounded exploration with checked shrinking.</td></tr>
+<tr><td>4 Haskell test</td><td><span class="tag t-ai">AI</span><span class="tag t-chk">cabal test</span></td><td>The test fails at the pin for the predicted reason, and passes once the proposed fix is applied.</td><td>16 failing Repro tests (14 in <code>consensus-diffusion-test</code>, 2 in <code>leios-storage-test</code>) and 5 passing controls, at both pins; every earlier test still passes.</td><td>IOSim replays of the actual CM and Server code; an IOSimPOR run exhausted 628 schedules within its declared bounds.</td></tr>
+<tr><td>5 Write-up, PR</td><td><span class="tag t-me">me</span><span class="tag t-up">team</span></td><td>The team accepts the tests and a fix, chooses another fix, or disputes the finding.</td><td>Five write-ups, each with a Reproduction section; fixes for F1, F3 and F5 with F8b on a branch; the team's PR #2574 fixes F1.</td><td>Findings register CM-I; shutdown design with a prototype on a main-based fork.</td></tr>
+<tr><td>6 Recheck</td><td><span class="tag t-ai">AI</span><span class="tag t-chk">re-run</span></td><td>On the new pin the protocol diff is reviewed, the tests re-run, and the model revised to match.</td><td>Done once, at <code>89d8569de</code>: diff reviewed, 127 citations re-pinned, tests re-run with the same 16 failures.</td><td>Done once: three findings re-tested at <code>2f1c154f</code> after the pin migration. Byte-identical code alone was not counted as re-testing.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band" id="status">
+<div class="wrap">
+<h2>Where each analysis stands</h2>
+<div class="cols">
+<article class="card">
+<h3>LeiosFetch, consensus <code>89d8569de</code></h3>
+<p class="status">Round 2, at stage 5: fixes proposed for four findings; the team's PR #2574 fixes F1.</p>
+<ul>
+<li><b>F1</b> acquisitions emitted twice if settle is cancelled. Fixed on our branch and in PR #2574.</li>
+<li><b>F2</b> honest peer disconnected for requesting an EB it was offered, after promotion. Open, needs a protocol decision.</li>
+<li><b>F3</b> request sent after the stop signal. Fix proposed.</li>
+<li><b>F5</b> stale queued requests sent and charged, and related F8b for completed transaction batches. Fix proposed; a batch for an unfocused but unpruned point is left for discussion.</li>
+<li><b>F10</b>, partly confirmed: correct body disconnected after a misstated CertRB size. Open, needs a design decision.</li>
+</ul>
+<div class="links">
+<a href="https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/cardano_network_models/src/Network_CSP_Model/Cardano_network/LeiosFetchKernel/README.md">README</a>
+<a href="https://github.com/input-output-hk/agda-cardano-common/tree/kangfeng/cardano_network_models/src/Network_CSP_Model/Cardano_network/LeiosFetchKernel/docs">Write-ups</a>
+<a href="https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-repro-tests-89d8569de">Test branch</a>
+<a href="https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-fixes-89d8569de">Fix branch</a>
+<a href="https://github.com/IntersectMBO/ouroboros-consensus/pull/2574">PR #2574</a>
+</div>
+</article>
+<article class="card">
+<h3>Connection manager, network <code>2f1c154f</code></h3>
+<p class="status">Has been round the loop once: pin migrated, findings re-tested.</p>
+<ul>
+<li>A failed socket open leaves a reservation, so a retry gets <code>ConnectionExists</code>.</li>
+<li>An unpublished handshake result can strand a caller (CM-PUB1).</li>
+<li>An over-limit release misses the surviving connection's transition.</li>
+<li>A self-purged handler can outlive CM shutdown.</li>
+<li>Proposed: Server-owned admission workers joined at shutdown, and a handler registry swept at shutdown.</li>
+</ul>
+<div class="links">
+<a href="https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/cardano_network_models/src/Network_CSP_Model/ConnectionManagement/CM_Summary.md">Summary</a>
+<a href="https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/cardano_network_models/src/Network_CSP_Model/ConnectionManagement/reviews/connection-management-identified-issues-summary.md">Findings register</a>
+<a href="https://github.com/input-output-hk/agda-cardano-common/blob/kangfeng/cardano_network_models/src/Network_CSP_Model/ConnectionManagement/SourceReplay/README.md">Haskell replays</a>
+</div>
+</article>
+</div>
+</div>
+</section>
+
+<section class="band" id="limits">
+<div class="wrap">
+<h2>What the checks do not establish</h2>
+<ul class="limits">
+<li>No refinement theorem connects either Agda model to the Haskell code. The link is the source mapping plus the tests and replays.</li>
+<li>Finite witnesses and bounded searches show that something can happen, not that it always does; they establish neither fairness nor general progress.</li>
+<li>A test written against a proposed fix encodes that fix's choices. The LeiosFetch F10 tests are a proposal until the team picks a fix.</li>
+<li>A test that fails at the pin need not show the fix works: the round 1 F1 test also passed with the fix removed. Mutation checks catch this.</li>
+<li>AI output is a draft until a mechanical check or I confirm it. Review agents are given the code, not the expected conclusion.</li>
+</ul>
+</div>
+</section>
+
+<footer class="band"><div class="wrap">Kept in the <code>agda-cardano-common</code> repository, branch <code>kangfeng/cardano_network_models</code>.</div></footer>
+
+<script>
+{
+const S=[
+ {x:520,y:96,t:"1 Pin upstream",s:"fixed commit",k:"up"},
+ {x:820,y:200,t:"2 Read, then verify",s:"AI cites file:line, I check",k:"ai"},
+ {x:820,y:410,t:"3 Agda model",s:"bug trace, proof of the fix",k:"chk"},
+ {x:520,y:520,t:"4 Haskell test",s:"fails at pin, fix makes it pass",k:"chk"},
+ {x:220,y:410,t:"5 Write-up and PR",s:"team reviews tests and fix",k:"me"},
+ {x:220,y:200,t:"6 Recheck",s:"re-pin, diff, re-run tests",k:"ai"}];
+const BW=226,BH=72;
+const fill={up:"none",ai:"#8f7aa8",chk:"#ff8fa3",me:"#ffffff"};
+const ink={up:"#ffffff",ai:"#ffffff",chk:"#1a0f1f",me:"#1a0f1f"};
+const edge=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,t=Math.min((BW/2+6)/Math.abs(dx||1e-9),(BH/2+6)/Math.abs(dy||1e-9));return [a.x+dx*t,a.y+dy*t]};
+const E=[[0,1,"code at the pin",1],[1,2,"verified defect",1],[2,3,"defect trace",1],[3,4,"failing test, fix check",1],[4,5,"merged, or fix chosen",-1],[5,0,"new commit",-1]];
+let g='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#ffffff"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#ff8fa3"/></marker></defs>';
+g+='<g font-family="Inter,sans-serif" style="paint-order:stroke" stroke-linejoin="round">';
+for(const [i,j,l] of E){const a=S[i],b=S[j],[x1,y1]=edge(a,b),[x2,y2]=edge(b,a);g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffffff" stroke-width="2" marker-end="url(#ah)"/>`;
+ const mx=(x1+x2)/2,my=(y1+y2)/2,cx=520,cy=308,vx=mx-cx,vy=my-cy,n=Math.hypot(vx,vy),ox=mx+vx/n*34,oy=my+vy/n*26;
+ const an=Math.abs(vx/n)<.3?"middle":(vx>0?"start":"end");
+ g+=`<text x="${ox}" y="${oy+5}" text-anchor="${an}" font-size="15" fill="#cdbfd6" stroke="#1a0f1f" stroke-width="5">${l}</text>`;}
+g+=`<path d="M${S[5].x+BW/2+4},${S[5].y+18} C 470,300 600,330 ${S[2].x-BW/2-6},${S[2].y-14}" fill="none" stroke="#ff8fa3" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ar)"/>`;
+g+=`<text x="520" y="292" text-anchor="middle" font-size="15" fill="#ff8fa3" stroke="#1a0f1f" stroke-width="5">new pin: revise the model</text>`;
+g+=`<path d="M${S[4].x+BW/2+4},${S[4].y-14} C 600,330 470,300 ${S[1].x-BW/2-6},${S[1].y+18}" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ah)"/>`;
+g+=`<text x="520" y="352" text-anchor="middle" font-size="15" fill="#ffffff" stroke="#1a0f1f" stroke-width="5">finding disputed: verify again</text>`;
+const loop=(s,side,lab1,lab2)=>{if(side==="r"){const x=s.x+BW/2,y=s.y;g+=`<path d="M${x+2},${y-16} C ${x+60},${y-34} ${x+60},${y+34} ${x+4},${y+16}" fill="none" stroke="#ff8fa3" stroke-width="2" marker-end="url(#ar)"/><text x="${x+64}" y="${y-4}" font-size="14" fill="#ff8fa3" stroke="#1a0f1f" stroke-width="5">${lab1}</text><text x="${x+64}" y="${y+14}" font-size="14" fill="#ff8fa3" stroke="#1a0f1f" stroke-width="5">${lab2}</text>`;}
+ else{const x=s.x,y=s.y+BH/2;g+=`<path d="M${x-22},${y+2} C ${x-40},${y+58} ${x+40},${y+58} ${x+20},${y+4}" fill="none" stroke="#ff8fa3" stroke-width="2" marker-end="url(#ar)"/><text x="${x+52}" y="${y+44}" font-size="14" fill="#ff8fa3" stroke="#1a0f1f" stroke-width="5">${lab1} ${lab2}</text>`;}};
+loop(S[2],"r","red or vacuous:","rework");
+loop(S[3],"b","passes at the pin:","rewrite the test");
+for(const s of S){const x=s.x-BW/2,y=s.y-BH/2;g+=`<rect x="${x}" y="${y}" width="${BW}" height="${BH}" rx="10" fill="${fill[s.k]}" stroke="#ffffff" stroke-width="${s.k==='up'?1.5:0}" ${s.k==='up'?'stroke-dasharray="6 4"':''}/>`;
+ g+=`<text x="${s.x}" y="${s.y-5}" text-anchor="middle" font-size="17" font-weight="600" fill="${ink[s.k]}">${s.t}</text><text x="${s.x}" y="${s.y+18}" text-anchor="middle" font-size="14" fill="${ink[s.k]}">${s.s}</text>`;}
+g+='</g>';
+document.getElementById('ring').innerHTML=g;
+
+// Layered rounds: two isometric planes, five stations each, team pillar at right.
+const CX=[130,290,450,610,770],W2=140,H2=58,DX=14,DY=12,PX=1000,PW=140;
+const face={up:["none","none","none"],ai:["#8f7aa8","#a996bf","#6f5d86"],chk:["#ff8fa3","#ffb8c6","#d96f84"],me:["#ffffff","#ffffff","#bfaecb"]};
+const kinds=["up","ai","chk","chk","me"];
+const R1=[["1 Pin","a030e37fe"],["2 Read, verify","10 read, 6 kept"],["3 Agda model","4 models, G1 to G4"],["4 Haskell test","16 fail at the pin"],["5 Write-up","5 issues drafted"]];
+const R2=[["1 Pin","89d8569de"],["2 Read the diff","6 still present"],["3 Agda model","citations re-pinned"],["4 Haskell test","same 16 fail"],["5 Fixes and PR","3 fixed, F2, F10 open"]];
+const D=["new pin","diff only","comments only","helper adapted","fixes, team PR"];
+const T=(x,y,s,o)=>`<text x="${x}" y="${y}" font-size="${o.f||13}" ${o.w?'font-weight="600"':''} text-anchor="${o.a||'start'}" fill="${o.c||'#ffffff'}" stroke="#1a0f1f" stroke-width="${o.s??5}">${s}</text>`;
+let h='<defs><marker id="lh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#ffffff"/></marker><marker id="lr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#ff8fa3"/></marker></defs><g font-family="Inter,sans-serif" style="paint-order:stroke" stroke-linejoin="round">';
+const plane=(front,tone)=>`<polygon points="40,${front} 880,${front} 950,${front-100} 110,${front-100}" fill="${tone}" stroke="#4a3553" stroke-width="1.5"/>`;
+const box=(cx,bot,k,lab)=>{const x0=cx-W2/2,x1=cx+W2/2,top=bot-H2,[f,tp,sd]=face[k],up=k==="up",st=up?'stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6 4"':'stroke="none"',ink=(k==="chk"||k==="me")?"#1a0f1f":"#ffffff";
+ let s=`<polygon points="${x0},${top} ${x0+DX},${top-DY} ${x1+DX},${top-DY} ${x1},${top}" fill="${tp}" ${st}/>`;
+ s+=`<polygon points="${x1},${top} ${x1+DX},${top-DY} ${x1+DX},${bot-DY} ${x1},${bot}" fill="${sd}" ${st}/>`;
+ s+=`<rect x="${x0}" y="${top}" width="${W2}" height="${H2}" fill="${up?'#24162b':f}" ${st}/>`;
+ s+=`<text x="${cx}" y="${top+24}" text-anchor="middle" font-size="14" font-weight="600" fill="${ink}">${lab[0]}</text><text x="${cx}" y="${top+44}" text-anchor="middle" font-size="13" fill="${ink}">${lab[1]}</text>`;return s;};
+// Round 1 (lower)
+h+=plane(610,"#21142a");
+CX.forEach((cx,i)=>{h+=box(cx,576,kinds[i],R1[i]);});
+h+=T(866,600,"Round 1: pin a030e37fe, 2 to 7 Dec",{a:"end",c:"#cdbfd6"});
+// Change links between rounds
+CX.forEach((cx,i)=>{const x=cx+DX/2;h+=`<line x1="${x}" y1="${576-H2-DY}" x2="${x}" y2="312" stroke="#ff8fa3" stroke-width="2" stroke-dasharray="6 5"/>`;
+ h+=`<circle cx="${x}" cy="416" r="5" fill="#ff8fa3"/>`+T(x+12,421,D[i],{c:"#ff8fa3"});});
+// Recheck climb
+h+=`<line x1="22" y1="600" x2="22" y2="318" stroke="#ff8fa3" stroke-width="2.5" marker-end="url(#lr)"/>`;
+h+=`<text x="14" y="460" transform="rotate(-90 14 460)" text-anchor="middle" font-size="14" font-weight="600" fill="#ff8fa3" stroke="#1a0f1f" stroke-width="5">6 Recheck</text>`;
+// Round 2 (upper)
+h+=plane(310,"#2c1b34");
+CX.forEach((cx,i)=>{h+=box(cx,276,kinds[i],R2[i]);});
+h+=T(866,300,"Round 2: pin 89d8569de, 7 to 8 Dec",{a:"end",c:"#cdbfd6"});
+// Team pillar
+h+=`<polygon points="${PX},170 ${PX+DX},${170-DY} ${PX+PW+DX},${170-DY} ${PX+PW},170" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+h+=`<rect x="${PX}" y="170" width="${PW}" height="480" fill="#24162b" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+h+=T(PX+PW/2,200,"Consensus",{a:"middle",f:15,w:1,s:0})+T(PX+PW/2,219,"team",{a:"middle",f:15,w:1,s:0});
+h+=T(PX+PW/2,410,"owns main,",{a:"middle",c:"#cdbfd6",s:0})+T(PX+PW/2,428,"reviews and",{a:"middle",c:"#cdbfd6",s:0})+T(PX+PW/2,446,"merges PRs",{a:"middle",c:"#cdbfd6",s:0});
+// Team supplies main to stage 1 of each round
+h+=`<polyline points="${PX},186 90,186 90,203" fill="none" stroke="#ffffff" stroke-width="2" marker-end="url(#lh)"/>`;
+h+=T(545,176,"team moves main to 89d8569de: 13 commits, sparse transaction bitmap",{a:"middle"});
+h+=`<polyline points="${PX},640 90,640 90,580" fill="none" stroke="#ffffff" stroke-width="2" marker-end="url(#lh)"/>`;
+h+=T(545,664,"main at a030e37fe",{a:"middle"});
+// Stage 5 exchanges with the team
+const rx=CX[4]+W2/2+DX+4;
+h+=`<line x1="${rx}" y1="236" x2="${PX-4}" y2="236" stroke="#ffffff" stroke-width="2" marker-end="url(#lh)"/>`+T((rx+PX)/2,228,"F1, F3, F5 fixes",{a:"middle"});
+h+=`<line x1="${PX-2}" y1="262" x2="${rx+2}" y2="262" stroke="#ff8fa3" stroke-width="2" marker-end="url(#lr)"/>`+T((rx+PX)/2,282,"PR #2574, F1",{a:"middle",c:"#ff8fa3"});
+h+=`<line x1="${rx}" y1="546" x2="${PX-4}" y2="546" stroke="#ffffff" stroke-width="2" marker-end="url(#lh)"/>`+T((rx+PX)/2,538,"write-ups, tests",{a:"middle"});
+h+='</g>';
+document.getElementById('layers').innerHTML=h;
+}
+</script>
+</body>
+</html>
