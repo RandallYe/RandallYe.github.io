@@ -81,5 +81,3 @@ Links: [Summary](https://github.com/input-output-hk/agda-cardano-common/blob/kan
 - A test written against a proposed fix encodes that fix's choices. The LeiosFetch F10 tests are a proposal until the team picks a fix.
 - A test that fails at the pin need not show the fix works: the round 1 F1 test also passed with the fix removed. Mutation checks catch this.
 - AI output is a draft until a mechanical check or I confirm it. Review agents are given the code, not the expected conclusion.
-
-Kept in the `agda-cardano-common` repository, branch `kangfeng/cardano_network_models`.
