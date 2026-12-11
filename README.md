@@ -38,7 +38,7 @@ npm run preview
 
 `local()` prefixes internal links with Astro's base; canonical URLs include the generated path. After preview checks, rebuild without ASTRO_BASE for production. Do not copy preview output to production.
 
-Before release, perform the browser checklist in `docs/progress.md`, verify the real video, review legacy URL aliases, and obtain explicit user approval. The manual preview workflow packages a verified build artifact; it does not deploy. See `docs/preview-review.md`. Do not push, change Pages settings or deploy as part of local development.
+Before release, perform the browser checklist in `docs/progress.md`, verify the real video, review legacy URL aliases, and obtain explicit user approval. The manual preview workflow packages a verified build artifact; it does not deploy. See `docs/preview-review.md`. The compile, preview and production push commands, including the post migration step, are in `docs/publishing.md`. Do not push, change Pages settings or deploy as part of local development.
 
 ## Historical resources
 
