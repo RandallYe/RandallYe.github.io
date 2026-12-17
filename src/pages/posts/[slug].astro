@@ -23,7 +23,9 @@ assertInternalRoutes(data.resources.map(({ url }) => `href="${url}"`).join(''), 
 const paper = data.publication && await getEntry(data.publication);
 if (data.publication && !paper) throw new Error(`posts/${post.id}: unknown publication ${data.publication.id}`);
 const withAuthors = paper ? joinNames(coAuthors(paper.data.authors)) : '';
-const body = inlinePostFigures(data.math ? typesetArticle(data.body) : data.body, data.fixedPalette).replace(/(href|src)="(\/(?!\/)[^"#]+)"/g, (_match, attr: string, path: string) => `${attr}="${local(path.slice(1))}"`);
+// Bundled assets (post PNGs) already carry the base, so only other root-relative paths get it.
+const bundled = local('_astro/');
+const body = inlinePostFigures(data.math ? typesetArticle(data.body) : data.body, data.fixedPalette).replace(/(href|src)="(\/(?!\/)[^"#]+)"/g, (match, attr: string, path: string) => path.startsWith(bundled) ? match : `${attr}="${local(path.slice(1))}"`);
 ---
 <BaseLayout title={data.title} description={data.summary}>
   <a class="back-link" href={local('posts/')}>← Posts</a>

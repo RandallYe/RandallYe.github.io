@@ -19,17 +19,12 @@ test('posts contain the two selected archive articles, the SEFM/DataMod report a
       assert.equal(post.sourceSha256, createHash('sha256').update(source).digest('hex'));
     }
     assert.ok(!post.body.includes('<script'));
-    // Only the unified-framework post has no figure, and so no thumbnail.
-    if (post.id === 'unified-formal-framework-for-blockchain') {
-      assert.ok(!('thumbnail' in post) && !('thumbnailAlt' in post) && !('thumbnailSource' in post), post.id);
-    } else {
-      assert.ok(post.thumbnail && post.thumbnailAlt && post.thumbnailSource, post.id);
-      // Markdown-post SVG thumbnails are inlined from posts/; other thumbnails are published files.
-      const inlined = post.sourcePath.endsWith('.md');
-      assert.ok(existsSync(new URL(inlined ? post.thumbnail.slice(1) : `public${post.thumbnail}`, root)), post.thumbnail);
-      const thumbSource = post.thumbnailSource.startsWith('post/') ? `public/old_entry/${post.thumbnailSource}` : inlined ? post.thumbnailSource : `public/${post.thumbnailSource}`;
-      assert.ok(existsSync(new URL(thumbSource, root)), post.thumbnailSource);
-    }
+    assert.ok(post.thumbnail && post.thumbnailAlt && post.thumbnailSource, post.id);
+    // Markdown-post thumbnails are read from posts/ (SVGs inlined, PNGs bundled); other thumbnails are published files.
+    const inlined = post.sourcePath.endsWith('.md');
+    assert.ok(existsSync(new URL(inlined ? post.thumbnail.slice(1) : `public${post.thumbnail}`, root)), post.thumbnail);
+    const thumbSource = post.thumbnailSource.startsWith('post/') ? `public/old_entry/${post.thumbnailSource}` : inlined ? post.thumbnailSource : `public/${post.thumbnailSource}`;
+    assert.ok(existsSync(new URL(thumbSource, root)), post.thumbnailSource);
     assert.ok(!post.body.includes('twitter.com/intent'));
     for (const match of post.body.matchAll(/src="(\/old_entry\/[^"#]+)"/g)) assert.ok(existsSync(new URL(`public${match[1]}`, root)), match[1]);
     for (const match of post.body.matchAll(/src="(\/posts\/[^"#]+)"/g)) {
@@ -91,7 +86,11 @@ test('the AI-FSE Markdown post is reproducible from its unchanged source with re
 test('Markdown post rendering rejects unresolved figures and a missing standfirst', async () => {
   const { renderMarkdownPost } = await import('./migrate-markdown-post.mjs');
   assert.throws(() => renderMarkdownPost('# Title\n\nNo standfirst.\n'), /standfirst/);
-  assert.throws(() => renderMarkdownPost('# Title\n\n*Standfirst*\n\n![Figure](other.png)\n'), /relative image/);
+  assert.throws(() => renderMarkdownPost('# Title\n\n*Standfirst*\n\n![Figure](other.jpg)\n'), /relative image/);
+  // A `./` prefix is not resolved, so a figure written that way fails instead of shipping broken.
+  assert.throws(() => renderMarkdownPost('# Title\n\n*Standfirst*\n\n![Figure](./a.png)\n'), /relative image/);
+  // PNG figures are resolved like SVGs; the build later bundles them as hashed assets.
+  assert.equal(renderMarkdownPost('# Title\n\n*Standfirst*\n\n![A raster diagram](a.png)\n', '/assets/').body, '<figure><img src="/assets/a.png" alt="A raster diagram"></figure>');
   const { body } = renderMarkdownPost('# Title\n\n*Standfirst*\n\n![Figure 1. A](a.svg)\n\n*Figure 1. Caption.*\n', '/assets/');
   assert.equal(body, '<figure><img src="/assets/a.svg" alt="Figure 1. A"><figcaption>Figure 1. Caption.</figcaption></figure>\n');
   // A figure may have descriptive alt text and no caption; no empty <figcaption> is emitted.
@@ -201,7 +200,7 @@ test('the formal analysis loop post is rebuilt from the author’s Markdown with
   assert.ok(!post.body.includes('style='));
 });
 
-test('the unified framework post is rebuilt from the author’s Markdown with its text diagram and maths', async () => {
+test('the unified framework post is rebuilt from the author’s Markdown with its PNG lead figure, text diagram and maths', async () => {
   const { MARKDOWN_POSTS, buildPostRecord } = await import('./migrate-markdown-post.mjs');
   const { typesetArticle } = await import('../src/lib/article-math.ts');
   const posts = JSON.parse(read('src/data/posts.json'));
@@ -215,7 +214,16 @@ test('the unified framework post is rebuilt from the author’s Markdown with it
   assert.equal(post.dateLabel, '17 December 2026');
   assert.equal(post.title, 'Bridge gaps from theoretical blockchain consensus protocol papers to product implementations: formal methods perspective?');
   assert.equal(post.summary, 'A vision for a unified formal methods framework, mechanized in Agda, connecting theoretical consensus specifications to certified production implementations.');
-  assert.ok(!/<h1\b|<img\b|<figure\b/.test(post.body));
+  assert.ok(!/<h1\b/.test(post.body));
+  // The author's framework diagram is a PNG (the draft named a framework.svg that does not exist).
+  // It leads the body, uncaptioned, and is also the thumbnail.
+  const lead = '<figure><img src="/posts/Unified_formal_framework_for_blockchain/framework.png" alt="Unified Formal Methods Framework: From Consensus Theory to Implementation"></figure>';
+  assert.ok(post.body.startsWith(lead));
+  assert.equal((post.body.match(/<img\b/g) ?? []).length, 1);
+  assert.ok(!post.body.includes('framework.svg') && !post.body.includes('<figcaption'));
+  assert.equal(post.thumbnail, '/posts/Unified_formal_framework_for_blockchain/framework.png');
+  assert.equal(post.thumbnailSource, 'posts/Unified_formal_framework_for_blockchain/framework.png');
+  assert.equal(post.thumbnailAlt, 'Unified Formal Methods Framework: From Consensus Theory to Implementation');
   assert.ok(!('resources' in post) && !('origin' in post));
   // The author's diagram is text in a code block and is kept character for character.
   const diagram = source.match(/\n```\n([\s\S]*?)```\n/)[1];
@@ -223,7 +231,7 @@ test('the unified framework post is rebuilt from the author’s Markdown with it
   const typeset = typesetArticle(post.body);
   const block = typeset.match(/<pre><code>([\s\S]*?)<\/code><\/pre>/)[1];
   assert.equal(block.replaceAll('&amp;', '&'), diagram);
-  assert.equal((typeset.match(/<math /g) ?? []).length, 4);
+  assert.equal((typeset.match(/<math /g) ?? []).length, 8);
   assert.ok(!typeset.includes('$') && !typeset.includes('katex-error'));
 });
 
@@ -398,4 +406,20 @@ test('the QANAD framework figure is a committed SVG, themed like the other figur
   }
   assert.equal(post.thumbnail, `/${svgPath}`);
   assert.equal(post.thumbnailAlt, 'Figure 1. The detailed QANAD framework');
+});
+
+test('Markdown-post PNG figures are bundled with their size, and only <figure> images are resolved', async () => {
+  const source = read('src/lib/post-figures.ts');
+  // The SEFM report's own copy under posts/ is not bundled; its images stay published from public/.
+  assert.ok(source.includes("import.meta.glob<ImageMetadata>(['/posts/**/*.png', '!/posts/SEFM_DataMod/**']"));
+  assert.ok(source.includes('width="${width}" height="${height}" decoding="async"'));
+  const thumb = read('src/components/PostThumbnail.astro');
+  assert.ok(thumb.includes('isBundledPostPng(src) ? postRasterSrc(src)'));
+
+  // The SEFM report's plain <img> references keep their public paths and are not <figure> images.
+  const report = JSON.parse(read('src/data/posts.json')).find(post => post.id === 'sefm-datamod-report');
+  assert.ok(!/<figure><img src="\/posts\//.test(report.body));
+  const png = readFileSync(new URL('posts/Unified_formal_framework_for_blockchain/framework.png', root));
+  assert.equal(png.readUInt32BE(16), 1500);
+  assert.equal(png.readUInt32BE(20), 820);
 });

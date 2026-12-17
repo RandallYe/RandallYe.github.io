@@ -1,6 +1,7 @@
 // Render the authored Markdown posts into the validated posts data. The source folders under
-// `posts/` are not published: the rendered body lives in posts.json, and SVG figures are inlined
-// from `posts/` at build time (src/lib/post-figures.ts), so nothing is copied into `public/`.
+// `posts/` are not published: the rendered body lives in posts.json, SVG figures are inlined
+// from `posts/` at build time and PNG figures are bundled as hashed assets
+// (src/lib/post-figures.ts), so nothing is copied into `public/`.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { markdownToHtml } from 'satteri';
@@ -67,8 +68,10 @@ export const MARKDOWN_POSTS = [
     date: '2026-12-17',
     dateLabel: '17 December 2026',
     math: true,
-    // The author's only diagram is text in a code block, so there is no figure or thumbnail.
-    figures: 0,
+    // The author's framework diagram leads the post and is its thumbnail. It is a PNG: the
+    // draft named framework.svg, which does not exist. The text diagram stays in a code block.
+    figures: 1,
+    thumbnail: { file: 'framework.png', alt: 'Unified Formal Methods Framework: From Consensus Theory to Implementation' },
   },
 ];
 
@@ -76,7 +79,8 @@ const slugify = text => text.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[#a
   .replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-');
 
 // The source opens with a level-one title and an italic standfirst; they become the page
-// title and summary. A figure image may be followed by an optional italic "Figure N." caption.
+// title and summary. A figure image (SVG, or PNG for raster diagrams) may be followed by an
+// optional italic "Figure N." caption.
 export function renderMarkdownPost(markdown, assetUrl, { timeline } = {}) {
   const notes = timeline ? timelineNotes(markdown) : null;
   const { html } = markdownToHtml(notes ? markdown.replace(NOTES_BLOCK, '') : markdown);
@@ -84,7 +88,7 @@ export function renderMarkdownPost(markdown, assetUrl, { timeline } = {}) {
   if (!header) throw new Error('Expected a plain level-one title followed by an italic standfirst');
   let figures = 0;
   let body = html.slice(header[0].length).replace(
-    /<p><img src="([\w-]+\.svg)" alt="([^"]*)"><\/p>\n(?:<p><em>(Figure \d+\.[\s\S]*?)<\/em><\/p>)?/g,
+    /<p><img src="([\w-]+\.(?:svg|png))" alt="([^"]*)"><\/p>\n(?:<p><em>(Figure \d+\.[\s\S]*?)<\/em><\/p>)?/g,
     (_match, src, alt, caption) => {
       figures += 1;
       const image = `<figure><img src="${assetUrl}${src}" alt="${alt}">`;

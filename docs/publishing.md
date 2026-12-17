@@ -25,7 +25,7 @@ npm run preview                # http://127.0.0.1:4321/
 
 ## Add a new post
 
-1. Put the Markdown, and any SVG figures, in `posts/<theme>/`. It must open with a plain `# Title` and then an italic one-line standfirst, which becomes the page summary.
+1. Put the Markdown, and any SVG or PNG figures, in `posts/<theme>/`. Reference a figure by bare filename (`![alt](fig.png)`, not `./fig.png`). SVGs are inlined and follow the theme; PNGs are bundled as hashed assets and keep their own colours. It must open with a plain `# Title` and then an italic one-line standfirst, which becomes the page summary.
 2. Add an entry to `MARKDOWN_POSTS` in `scripts/migrate-markdown-post.mjs`: `id` (the URL slug), `dir`, `file`, `date`, `dateLabel`, `math` and `figures` (the exact number). `thumbnail` is optional; without one the post is listed as a text-only card. Then run `node scripts/migrate-markdown-post.mjs`.
 3. Update the checks that name the current posts, or `npm run verify` fails:
    - `scripts/posts.test.mjs`: the post ids, the order and a test for the new record;
