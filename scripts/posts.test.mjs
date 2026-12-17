@@ -5,9 +5,9 @@ import { createHash } from 'node:crypto';
 const root = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8');
 
-test('posts contain the two selected archive articles, the SEFM/DataMod report and three authored Markdown posts', () => {
+test('posts contain the two selected archive articles, the SEFM/DataMod report and four authored Markdown posts', () => {
   const posts = JSON.parse(read('src/data/posts.json'));
-  assert.deepEqual(posts.map(post => post.id).sort(), ['ai-formal-software-engineering', 'formal-analysis-loop', 'qanad-review-timeline', 'sefm-datamod-report', 'steady-state-probabilities', 'temporal-logic']);
+  assert.deepEqual(posts.map(post => post.id).sort(), ['ai-formal-software-engineering', 'formal-analysis-loop', 'qanad-review-timeline', 'sefm-datamod-report', 'steady-state-probabilities', 'temporal-logic', 'unified-formal-framework-for-blockchain']);
   const audit = JSON.parse(read('docs/old-entry-inventory.json'));
   for (const post of posts) {
     if (post.sourcePath.startsWith('post/')) {
@@ -19,12 +19,17 @@ test('posts contain the two selected archive articles, the SEFM/DataMod report a
       assert.equal(post.sourceSha256, createHash('sha256').update(source).digest('hex'));
     }
     assert.ok(!post.body.includes('<script'));
-    assert.ok(post.thumbnail && post.thumbnailAlt && post.thumbnailSource, post.id);
-    // Markdown-post SVG thumbnails are inlined from posts/; other thumbnails are published files.
-    const inlined = post.sourcePath.endsWith('.md');
-    assert.ok(existsSync(new URL(inlined ? post.thumbnail.slice(1) : `public${post.thumbnail}`, root)), post.thumbnail);
-    const thumbSource = post.thumbnailSource.startsWith('post/') ? `public/old_entry/${post.thumbnailSource}` : inlined ? post.thumbnailSource : `public/${post.thumbnailSource}`;
-    assert.ok(existsSync(new URL(thumbSource, root)), post.thumbnailSource);
+    // Only the unified-framework post has no figure, and so no thumbnail.
+    if (post.id === 'unified-formal-framework-for-blockchain') {
+      assert.ok(!('thumbnail' in post) && !('thumbnailAlt' in post) && !('thumbnailSource' in post), post.id);
+    } else {
+      assert.ok(post.thumbnail && post.thumbnailAlt && post.thumbnailSource, post.id);
+      // Markdown-post SVG thumbnails are inlined from posts/; other thumbnails are published files.
+      const inlined = post.sourcePath.endsWith('.md');
+      assert.ok(existsSync(new URL(inlined ? post.thumbnail.slice(1) : `public${post.thumbnail}`, root)), post.thumbnail);
+      const thumbSource = post.thumbnailSource.startsWith('post/') ? `public/old_entry/${post.thumbnailSource}` : inlined ? post.thumbnailSource : `public/${post.thumbnailSource}`;
+      assert.ok(existsSync(new URL(thumbSource, root)), post.thumbnailSource);
+    }
     assert.ok(!post.body.includes('twitter.com/intent'));
     for (const match of post.body.matchAll(/src="(\/old_entry\/[^"#]+)"/g)) assert.ok(existsSync(new URL(`public${match[1]}`, root)), match[1]);
     for (const match of post.body.matchAll(/src="(\/posts\/[^"#]+)"/g)) {
@@ -170,7 +175,7 @@ test('the formal analysis loop post is rebuilt from the author’s Markdown with
   assert.equal(post.sourceSha256, createHash('sha256').update(source).digest('hex'));
   assert.deepEqual(buildPostRecord(config), post);
   assert.deepEqual([...posts].sort(newestFirst), posts);
-  assert.equal(posts[0].id, 'formal-analysis-loop');
+  assert.equal(posts[1].id, 'formal-analysis-loop');
   assert.equal(post.date, '2026-12-10');
   assert.equal(post.dateLabel, '10 December 2026');
   assert.equal(post.title, 'Formal analysis loop: AI reads, Agda models, Haskell tests, the team decides');
@@ -194,6 +199,32 @@ test('the formal analysis loop post is rebuilt from the author’s Markdown with
   assert.ok(!('resources' in post) && !('origin' in post));
   assert.ok(post.body.includes('https://github.com/IntersectMBO/ouroboros-network/tree/2f1c154f248659b89523d5679ca532f442e7ed2a'));
   assert.ok(!post.body.includes('style='));
+});
+
+test('the unified framework post is rebuilt from the author’s Markdown with its text diagram and maths', async () => {
+  const { MARKDOWN_POSTS, buildPostRecord } = await import('./migrate-markdown-post.mjs');
+  const { typesetArticle } = await import('../src/lib/article-math.ts');
+  const posts = JSON.parse(read('src/data/posts.json'));
+  const post = posts.find(post => post.id === 'unified-formal-framework-for-blockchain');
+  const source = read(post.sourcePath);
+  assert.equal(post.sourcePath, 'posts/Unified_formal_framework_for_blockchain/bridge_gaps_from_theoretical_blockchain_consensus_papers_to_product_implementations.md');
+  assert.equal(post.sourceSha256, createHash('sha256').update(source).digest('hex'));
+  assert.deepEqual(buildPostRecord(MARKDOWN_POSTS.find(entry => entry.id === post.id)), post);
+  assert.equal(posts[0].id, post.id);
+  assert.equal(post.date, '2026-12-17');
+  assert.equal(post.dateLabel, '17 December 2026');
+  assert.equal(post.title, 'Bridge gaps from theoretical blockchain consensus protocol papers to product implementations: formal methods perspective?');
+  assert.equal(post.summary, 'A vision for a unified formal methods framework, mechanized in Agda, connecting theoretical consensus specifications to certified production implementations.');
+  assert.ok(!/<h1\b|<img\b|<figure\b/.test(post.body));
+  assert.ok(!('resources' in post) && !('origin' in post));
+  // The author's diagram is text in a code block and is kept character for character.
+  const diagram = source.match(/\n```\n([\s\S]*?)```\n/)[1];
+  assert.ok(diagram.includes('┌───') && diagram.includes('csp-ptree-agda'));
+  const typeset = typesetArticle(post.body);
+  const block = typeset.match(/<pre><code>([\s\S]*?)<\/code><\/pre>/)[1];
+  assert.equal(block.replaceAll('&amp;', '&'), diagram);
+  assert.equal((typeset.match(/<math /g) ?? []).length, 4);
+  assert.ok(!typeset.includes('$') && !typeset.includes('katex-error'));
 });
 
 test('AI-FSE further reading points to the site\'s Ongoing work routes', async () => {
@@ -228,7 +259,7 @@ test('the QANAD post is an edited copy with recorded provenance, rebuilt from it
   // QANAD shares its date with the AI post, which is featured and so comes first.
   assert.equal(post.sameDayOrder, undefined);
   assert.equal(posts.find(entry => entry.id === 'ai-formal-software-engineering').sameDayOrder, 1);
-  assert.deepEqual(posts.slice(0, 2).map(entry => entry.id), ['formal-analysis-loop', 'ai-formal-software-engineering']);
+  assert.deepEqual(posts.slice(0, 3).map(entry => entry.id), ['unified-formal-framework-for-blockchain', 'formal-analysis-loop', 'ai-formal-software-engineering']);
   const source = readFileSync(new URL(post.sourcePath, root));
   assert.equal(post.title, 'Three years, two journals, one paper: the revision history of QANAD');
   assert.equal(post.summary, 'From a "comprehensive verification framework" to a precisely scoped model-driven tool.');

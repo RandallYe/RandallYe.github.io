@@ -23,6 +23,16 @@ npm run preview                # http://127.0.0.1:4321/
 
 `npm run dev` serves the same records; it does not re-read a post's Markdown, so run the migration first.
 
+## Add a new post
+
+1. Put the Markdown, and any SVG figures, in `posts/<theme>/`. It must open with a plain `# Title` and then an italic one-line standfirst, which becomes the page summary.
+2. Add an entry to `MARKDOWN_POSTS` in `scripts/migrate-markdown-post.mjs`: `id` (the URL slug), `dir`, `file`, `date`, `dateLabel`, `math` and `figures` (the exact number). `thumbnail` is optional; without one the post is listed as a text-only card. Then run `node scripts/migrate-markdown-post.mjs`.
+3. Update the checks that name the current posts, or `npm run verify` fails:
+   - `scripts/posts.test.mjs`: the post ids, the order and a test for the new record;
+   - `scripts/check-posts-output.py`: the slug list, listing thumbnails and order, unpublished folders, and the homepage "Latest post" card;
+   - `scripts/check-metadata-output.py`: the sitemap page count.
+4. Optionally announce it with a note in `src/content/news/`.
+
 ## Deploy
 
 Production is built by GitHub Actions when `astro` is pushed to the `pages` remote (`git@github.com:RandallYe/RandallYe.github.io.git`):

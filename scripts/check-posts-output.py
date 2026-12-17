@@ -34,21 +34,32 @@ assert all(image.get('alt') and image.get('src', '').startswith(BASE) for image 
 assert [figure.get('aria-label') for figure in listing.figures] == ['The formal analysis loop', 'Figure 1. From current strands to continuous assurance', 'Figure 1. The detailed QANAD framework']
 assert all(figure.get('role') == 'img' for figure in listing.figures)
 # Markdown-post folders are not published: figures are inlined, and the framework PDF is not retained.
-for folder in ['Iterated_analysis_of_code_with_formal', 'formal_AI_workflow', 'qanad_review_timeline']:
+for folder in ['Iterated_analysis_of_code_with_formal', 'Unified_formal_framework_for_blockchain', 'formal_AI_workflow', 'qanad_review_timeline']:
     assert not (ROOT / 'posts' / folder).exists(), folder
 assert not list(ROOT.rglob('detailed_framework.*')), 'the framework PDF/SVG must not be published'
 assert not any('/posts/formal_AI_workflow/' in image.get('src', '') for image in listing.images)
-for slug in ['formal-analysis-loop', 'temporal-logic', 'steady-state-probabilities', 'sefm-datamod-report', 'ai-formal-software-engineering', 'qanad-review-timeline']:
+for slug in ['unified-formal-framework-for-blockchain', 'formal-analysis-loop', 'temporal-logic', 'steady-state-probabilities', 'sefm-datamod-report', 'ai-formal-software-engineering', 'qanad-review-timeline']:
     assert BASE + f'posts/{slug}/' in listing.links
     path = ROOT / f'posts/{slug}/index.html'
     page = Page(path)
-    assert (page.images or page.figures or slug == 'qanad-review-timeline') and all(image.get('alt') for image in page.images)
+    assert (page.images or page.figures or slug in ('qanad-review-timeline', 'unified-formal-framework-for-blockchain')) and all(image.get('alt') for image in page.images)
     assert len(page.ids) == len(set(page.ids)), f'{slug}: duplicate IDs'
     if slug == 'sefm-datamod-report':
         assert len(page.images) == 6
         assert all(image['src'].startswith(BASE + 'posts/SEFM_DataMod/') for image in page.images)
         assert 'https://arxiv.org/abs/2410.00676' in page.links
         assert 'https://arxiv.org/abs/2411.03943' in page.links
+    if slug == 'unified-formal-framework-for-blockchain':
+        text = path.read_text()
+        # The author's diagram is text in a code block; the post has no image or inline figure.
+        assert not page.images and not page.figures
+        article = text.split('<article class="post-body"', 1)[1].split('</article>', 1)[0]
+        assert article.count('<pre>') == 1 and '[ Theoretical Consensus Papers ]' in article and '6. Future Extensions in the Vision' in article
+        assert '<img' not in article and '<figure' not in article
+        assert page.math == 4, page.math
+        assert '17 December 2026' in text and 'katex-error' not in text and 'Working notes — technical review' not in text
+        for link in ['https://github.com/input-output-hk/csp-ptree-agda', 'https://github.com/input-output-hk/agda-cardano-common/tree/main/src/Network_CSP_Model']:
+            assert link in page.links, link
     if slug == 'formal-analysis-loop':
         text = path.read_text()
         # The author's two figures are inlined without captions and keep their dusk palette.
@@ -136,22 +147,23 @@ assert alias.exists()
 redirect_page = Page(alias)
 redirect = next((href for href in redirect_page.links if 'sefm-datamod-report' in href), None)
 assert redirect and urljoin(BASE + 'Posts/SEFM_DataMod/cheddar_updates.html', redirect) == BASE + 'posts/sefm-datamod-report/'
-latest = BASE + 'posts/formal-analysis-loop/'
+latest = BASE + 'posts/unified-formal-framework-for-blockchain/'
+loop = BASE + 'posts/formal-analysis-loop/'
 ai = BASE + 'posts/ai-formal-software-engineering/'
 home = Page(ROOT / 'index.html')
 home_text = (ROOT / 'index.html').read_text()
 assert BASE + 'posts/' in home.links and 'id="latest-post"' in home_text, 'home page should feature the latest post'
-# The new post's Figure 1 is the latest post's inline, theme-aware thumbnail.
+# The latest post has no figure, so its card is text only and the homepage carries no post figure.
 latest_card = home_text.split('id="latest-post"', 1)[1].split('</section>', 1)[0]
-assert len(home.figures) == 1 and home.figures[0].get('aria-label') == 'The formal analysis loop'
-assert 'visual-entry-figure' in latest_card and 'visual-entry-text' not in latest_card
+assert not home.figures
+assert 'visual-entry-text' in latest_card and 'visual-entry-figure' not in latest_card and 'visual-entry-image' not in latest_card
 assert len(home.ids) == len(set(home.ids)), 'home: duplicate IDs'
 # The AI post leaves the homepage card but stays the newest AI-related entry in the list and in news.
 assert ai in Page(ROOT / 'news/index.html').links
 qanad = BASE + 'posts/qanad-review-timeline/'
-assert latest in home.links and ai not in home.links and qanad not in home.links
-assert listing.links.index(latest) < listing.links.index(ai) < listing.links.index(qanad)
+assert latest in home.links and loop not in home.links and ai not in home.links and qanad not in home.links
+assert listing.links.index(latest) < listing.links.index(loop) < listing.links.index(ai) < listing.links.index(qanad)
 assert qanad in Page(ROOT / 'news/index.html').links and qanad in Page(ROOT / 'publications/index.html').links
 for project in ['csp-agda-interaction-trees', 'cardano-network-csp', 'cardano-trace-verifier', 'cardano-connection-manager']:
     assert ai in Page(ROOT / f'research-projects/{project}/index.html').links, project
-print(f'Post output checks passed at {BASE}: six posts, the QANAD timeline, framework figure, thumbnail and links, inline theme-aware SVG figures and thumbnails (no published Markdown-post folders), the formal analysis loop as the homepage latest post, Ongoing work further reading, news and ongoing-work links, original figures/references, native MathML and archive exclusions.')
+print(f'Post output checks passed at {BASE}: seven posts, the QANAD timeline, framework figure, thumbnail and links, inline theme-aware SVG figures and thumbnails (no published Markdown-post folders), the unified framework post as the text-only homepage latest post, Ongoing work further reading, news and ongoing-work links, original figures/references, native MathML and archive exclusions.')

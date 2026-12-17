@@ -60,6 +60,16 @@ export const MARKDOWN_POSTS = [
     // The author's diagrams keep their dusk-palette colours in both site themes.
     fixedPalette: true,
   },
+  {
+    id: 'unified-formal-framework-for-blockchain',
+    dir: 'posts/Unified_formal_framework_for_blockchain/',
+    file: 'bridge_gaps_from_theoretical_blockchain_consensus_papers_to_product_implementations.md',
+    date: '2026-12-17',
+    dateLabel: '17 December 2026',
+    math: true,
+    // The author's only diagram is text in a code block, so there is no figure or thumbnail.
+    figures: 0,
+  },
 ];
 
 const slugify = text => text.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[#a-z0-9]+;/g, '')
