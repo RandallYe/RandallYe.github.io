@@ -1,9 +1,10 @@
 // Render the authored Markdown posts into the validated posts data. The source folders under
 // `posts/` are not published: the rendered body lives in posts.json, SVG figures are inlined
 // from `posts/` at build time and PNG figures are bundled as hashed assets
-// (src/lib/post-figures.ts), so nothing is copied into `public/`.
+// (src/lib/post-figures.ts). Only a post's `animation`, a self-contained page that it embeds, is
+// published as a file: a generated copy goes to `public/posts/<id>/`.
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { markdownToHtml } from 'satteri';
 
 const root = new URL('../', import.meta.url);
@@ -73,7 +74,42 @@ export const MARKDOWN_POSTS = [
     figures: 1,
     thumbnail: { file: 'framework.png', alt: 'Unified Formal Methods Framework: From Consensus Theory to Implementation' },
   },
+  {
+    id: 'steam-boiler-circus-animation',
+    dir: 'posts/202612-CircusMC_steam_boilder_animation/',
+    file: 'readme.md',
+    date: '2026-12-28',
+    dateLabel: '28 December 2026',
+    math: false,
+    figures: 0,
+    // Embedded by the post through a relative <iframe>, so the copy sits beside the post's page.
+    animation: 'steam_boiler_story.html',
+  },
 ];
+
+// Barlow for the animation, which names it through Google Fonts. The site loads no remote fonts, so
+// unmodified files from @fontsource/barlow and @fontsource/barlow-condensed 6.0.1 (latin subset,
+// SIL OFL 1.1) are kept in `public/posts/<id>/fonts/` with their licence, OFL.txt.
+export const ANIMATION_FONTS = [
+  { family: 'Barlow', weight: 400, file: 'barlow-latin-400-normal.woff2', sha256: 'ecda3dececea6918d19387ac89daa048fad345cbbb42abdbc8a151a6bdcf5e3a' },
+  { family: 'Barlow', weight: 500, file: 'barlow-latin-500-normal.woff2', sha256: '2bb52fb4fc06f72bb4207d0ef3961530ae27fb9cddbda5581d70b14ba44e3d4e' },
+  { family: 'Barlow', weight: 600, file: 'barlow-latin-600-normal.woff2', sha256: '87bea23eaaaeb69ed2a687734cdb54e8dd37f9abd02b19501d744a20e154e77a' },
+  { family: 'Barlow Condensed', weight: 500, file: 'barlow-condensed-latin-500-normal.woff2', sha256: 'e8cdddcef568ba4cef55cdd77a45cf3591ff016e9f442b526ea59db961a9de1e' },
+  { family: 'Barlow Condensed', weight: 600, file: 'barlow-condensed-latin-600-normal.woff2', sha256: '1db1bfc7c7e6edde1d77eadf04a87b4faa074e79a3b3cf8134fa6d1e0553e3a7' },
+];
+
+// The published copy of a post's animation: the author's page with its Google Fonts stylesheet
+// replaced by the local files. Their URLs are relative, so they work under any base. Any other
+// remote URL is an error.
+export function publishedAnimation(html) {
+  const fonts = /<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/[^"]*">\n/g;
+  if ((html.match(fonts) ?? []).length !== 1) throw new Error('Expected exactly one Google Fonts stylesheet link in the animation');
+  const faces = ANIMATION_FONTS.map(({ family, weight, file }) => `@font-face{font-family:"${family}";font-weight:${weight};font-display:swap;src:url(fonts/${file}) format("woff2")}\n`).join('');
+  const page = html.replace(fonts, `<style>\n${faces}</style>\n`);
+  const remote = page.match(/(?:https?:)?\/\/[\w-]+\.[\w.-]+\//);
+  if (remote) throw new Error(`The animation refers to a remote resource: ${remote[0]}`);
+  return page;
+}
 
 const slugify = text => text.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[#a-z0-9]+;/g, '')
   .replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-');
@@ -256,6 +292,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const posts = JSON.parse(readFileSync(postsFile, 'utf8')).filter(post => !ids.has(post.id));
   for (const post of MARKDOWN_POSTS) {
     posts.push(buildPostRecord(post));
+    if (post.animation) {
+      const target = new URL(`public/posts/${post.id}/`, root);
+      mkdirSync(target, { recursive: true });
+      writeFileSync(new URL(post.animation, target), publishedAnimation(readFileSync(new URL(`${post.dir}${post.animation}`, root), 'utf8')));
+    }
   }
   posts.sort(newestFirst);
   writeFileSync(postsFile, `${JSON.stringify(posts, null, 2)}\n`);

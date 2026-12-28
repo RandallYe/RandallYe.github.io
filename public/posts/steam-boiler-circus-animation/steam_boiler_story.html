@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Steam boiler control story</title>
+<meta name="claude:search" content="Animated explainer of the steam boiler case in Circus. A cutaway boiler with pumps, valve and steam stands beside the four processes Timer, Analyser, Controller and Reporter, and events travel between them. Play, pause, step or scrub through 14 cycles that visit all five modes, with a timeline of the water level.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17100e);--ink:light-dark(#1d1311,#f6ece8);--soft:light-dark(#6b5a55,#b9a59e);--line:light-dark(#e3d8d4,#3b2b27);
+--stage:light-dark(#9c2f1f,#5b1a11);--iron:#2a1512;--brass:#f4c552;--water:light-dark(#1c77ad,#4aa9de);--now:light-dark(#fbe9e4,#33201b);--alarm:light-dark(#9c2f1f,#ff8d78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,svg text,.cy{font-family:"Barlow Condensed",Barlow,"Arial Narrow",sans-serif}
+.in{max-width:1160px;margin:auto;padding-inline:max(16px,3vw)}
+#stage{background:var(--stage);color:#fff;padding-block:22px 18px}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;margin:0 0 14px;font-weight:600}
+#story{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:start;align-content:start;min-height:78px}
+.cy{font-size:22px;line-height:1.2;font-weight:600;color:var(--brass);white-space:nowrap}
+#tale{margin:0;font-size:18px;line-height:1.4;max-width:68ch}
+#pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px clamp(12px,2.4vw,28px)}
+#pics svg{width:100%;height:auto;display:block}
+#ev{min-height:52px;margin:6px 0 0;font-size:17px}
+#ev b{font-family:"Barlow Condensed",sans-serif;font-size:20px;color:var(--brass);margin-right:8px;overflow-wrap:anywhere}
+#bar{position:sticky;bottom:0;z-index:2;background:var(--iron);color:#fff;padding-block:8px}
+#bar .in{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,select{height:44px;min-width:44px;border:1px solid #7d5b53;border-radius:6px;background:#3d211c;color:#fff;font-size:18px;font-weight:500;padding:0 13px;cursor:pointer}
+select{font:500 16px Barlow,sans-serif}
+#play{background:var(--brass);color:#2a1512;border-color:var(--brass);min-width:86px;font-weight:600}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}section :focus-visible{outline-color:var(--ink)}
+#pos{flex:1 1 180px;height:44px;accent-color:var(--brass);margin:0}
+section{padding-block:clamp(28px,4vw,48px)}section+section{border-top:1px solid var(--line)}
+h2{font-size:30px;line-height:1.1;margin:0 0 6px;font-weight:600}h3{font-size:22px;margin:0 0 2px;font-weight:600}
+p{max-width:70ch;margin:0 0 12px}
+#time{width:100%;height:408px;display:block;cursor:pointer;touch-action:pan-y}
+.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px 32px;margin-top:18px}.four p{margin:0}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px;margin:16px 0 0}dt{font:600 18px "Barlow Condensed",sans-serif}dd{margin:0;max-width:75ch}
+small{font-size:14px;color:var(--soft)}
+@media(max-width:559px){#pics{grid-template-columns:minmax(0,1fr)}#pics svg{max-height:340px}#story{grid-template-columns:minmax(0,1fr);min-height:162px}#tale{font-size:17px}dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:10px}#ev{min-height:76px}}
+</style>
+</head>
+<body>
+<div id="stage"><div class="in">
+<h1>How the steam boiler program works</h1>
+<div id="story"><div class="cy" id="cy"></div><p id="tale"></p></div>
+<div id="pics">
+<svg id="plant" viewBox="0 0 400 364" role="img" aria-label="Cutaway of the boiler with four pumps, valve and steam outlet"></svg>
+<div><svg id="procs" viewBox="0 0 400 364" role="img" aria-label="The processes Timer, Analyser, Controller and Reporter with the event that passes between them"></svg></div>
+</div>
+<p id="ev"></p>
+</div></div>
+<div id="bar"><div class="in">
+<button id="play">Pause</button><button id="prev" aria-label="Previous cycle">Cycle −</button><button id="next" aria-label="Next cycle">Cycle +</button><button id="back" aria-label="One event back">Event −</button><button id="fwd" aria-label="One event forward">Event +</button>
+<select id="speed" aria-label="Speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+<input id="pos" type="range" min="0" value="0" aria-label="Position in the run">
+</div></div>
+
+<section><div class="in">
+<h2>One run through all five modes</h2>
+<p>The line is the true water level. The band is what the program believes: a single value while the level sensor works, a range when it does not. Select a cycle to go there.</p>
+<svg id="time" role="img" aria-label="Water level and mode for each of the 14 cycles"></svg>
+</div></section>
+
+<section><div class="in">
+<h2>Four processes, one cycle every five seconds</h2>
+<div class="four">
+<div><h3>Timer</h3><p>Counts the clock ticks and starts a cycle with <b>startcycle</b> every five seconds.</p></div>
+<div><h3>Analyser</h3><p>Receives the seven parts of the plant's message, compares them with what it expected, and decides which units have failed. Then it works out the limits for the next cycle.</p></div>
+<div><h3>Controller</h3><p>Asks the Analyser only for the facts it needs, chooses the mode, and orders pumps and valve.</p></div>
+<div><h3>Reporter</h3><p>Collects mode, orders and failures, and sends them to the plant as seven outputs. It also tells the Analyser what was ordered.</p></div>
+</div></div></section>
+
+<section><div class="in">
+<h2>What each mode means</h2>
+<dl>
+<dt>initialisation</dt><dd>The boiler is filled or drained until the level lies between N₁ and N₂, and the plant says that it is ready.</dd>
+<dt>normal</dt><dd>Nothing has failed. The pumps keep the level between N₁ and N₂.</dd>
+<dt>degraded</dt><dd>A pump, a pump controller or the steam sensor has failed, but the level is still measured.</dd>
+<dt>rescue</dt><dd>The level sensor has failed. The program estimates the level from steam and pumps.</dd>
+<dt>emergencyStop</dt><dd>The program gives up and leaves the boiler to the plant. It never leaves this mode.</dd>
+</dl></div></section>
+
+<section><div class="in">
+<h2>Where the pictures come from</h2>
+<p id="src"></p>
+<p>The plant itself is not part of the Circus model. Its true level, its steam and its faults come from a script, chosen so that one run shows every mode. The model only sees the seven inputs. It is one run and one order of the internal steps, so it explains the case and proves nothing about other runs.</p>
+<p><small id="cons"></small></p>
+</div></section>
+
+<script type="application/json" id="run">{"const":{"MAX":100,"C":100,"P":1,"U1":1,"U2":1,"W":3,"M1":5,"N1":40,"N2":60,"M2":85},"rec":{"steps":1064,"hidden":162},"rows":[{"true":[74,0],"valve":false,"flow":[false,false,false,false],"limits":{"qc":[0,100],"vc":[0,3]},"mode":"initialisation","new":"initialisation","inp":[["steamBoilerWaiting"],["pclosed","pclosed","pclosed","pclosed"],["pcnoflow","pcnoflow","pcnoflow","pcnoflow"],74,0,[],[]],"qa":[74,74],"va":[0,0],"fail":[],"noack":[],"pumps":[["pclosed","pcnoflow"],["pclosed","pcnoflow"],["pclosed","pcnoflow"],["pclosed","pcnoflow"]],"events":[["AC","startexec",null],["CR","startreport",null],["AC","emergencystop",false],["AC","sbwaiting",true],["AC","vzero",true],["AC","qfailure",false],["AC","physicalunitsready",false],["AC","levelokay",false],["AC","levelabovemax",null],["CR","stoppumps",null],["CR","openvalve",null],["CR","endreport",null],["AR","failuresrepairs",null]],"out":["initialisation",["openValve"],"pclosed",[],[],[],[]],"next":{"qc":[0,86],"vc":[0,3]}},{"true":[54,0],"valve":true,"flow":[false,false,false,false],"limits":{"qc":[0,86],"vc":[0,3]},"mode":"initialisation","new":"initialisation","inp":[[],["pclosed","pclosed","pclosed","pclosed"],["pcnoflow","pcnoflow","pcnoflow","pcnoflow"],54,0,[],[]],"qa":[54,54],"va":[0,0],"fail":[],"noack":[],"pumps":[["pclosed","pcnoflow"],["pclosed","pcnoflow"],["pclosed","pcnoflow"],["pclosed","pcnoflow"]],"events":[["AC","startexec",null],["CR","startreport",null],["AC","emergencystop",false],["AC","sbwaiting",true],["AC","vzero",true],["AC","qfailure",false],["AC","physicalunitsready",false],["AC","levelokay",true],["CR","sendprogready",null],["AC","levelokay",true],["CR","stoppumps",null],["CR","closevalve",null],["CR","endreport",null],["AR","failuresrepairs",null]],"out":["initialisation",["closeValve","programReady"],"pclosed",[],[],[],[]],"next":{"qc":[42,66],"vc":[0,3]}},{"true":[54,0],"valve":false,"flow":[false,false,false,false],"limits":{"qc":[42,66],"vc":[0,3]},"mode":"initialisation","new":"normal","inp":[["physicalUnitsReady"],["pclosed","pclosed","pclosed","pclosed"],["pcnoflow","pcnoflow","pcnoflow","pcnoflow"],54,0,[],[]],"qa":[54,54],"va":[0,0],"fail":[],"noack":[],"pumps":[["pclosed","pcnoflow"],["pclosed","pcnoflow"],["pclosed","pcnoflow"],["pclosed","pcnoflow"]],"events":[["AC","startexec",null],["CR","startreport",null],["AC","emergencystop",false],["AC","sbwaiting",true],["AC","vzero",true],["AC","qfailure",false],["AC","physicalunitsready",true],["AC","levelokay",true],["AC","cfailures",false],["CR","reportmode","normal"],["AC","levelokay",true],["CR","stoppumps",null],["CR","endreport",null],["AR","failuresrepairs",null]],"out":["normal",[],"pclosed",[],[],[],[]],"next":{"qc":[42,66],"vc":[0,3]}},{"true":[49,2],"valve":false,"flow":[false,false,false,false],"limits":{"qc":[42,66],"vc":[0,3]},"mode":"normal","new":"normal","inp":[[],["pclosed","pclosed","pclosed","pclosed"],["pcnoflow","pcnoflow","pcnoflow","pcnoflow"],49,2,[],[]],"qa":[49,49],"va":[2,2],"fail":[],"noack":[],"pumps":[["pclosed","pcnoflow"],["pclosed","pcnoflow"],["pclosed","pcnoflow"],["pclosed","pcnoflow"]],"events":[["AC","startexec",null],["CR","startreport",null],["AC","emergencystop",false],["AC","cfailures",false],["AC","levelokay",true],["CR","stoppumps",null],["CR","endreport",null],["AR","failuresrepairs",null]],"out":["normal",[],"pclosed",[],[],[],[]],"next":{"qc":[27,51],"vc":[0,3]}},{"true":[39,2],"valve":false,"flow":[false,false,false,false],"limits":{"qc":[27,51],"vc":[0,3]},"mode":"normal","new":"normal","inp":[[],["pclosed","pclosed","pclosed","pclosed"],["pcnoflow","pcnoflow","pcnoflow","pcnoflow"],39,2,[],[]],"qa":[39,39],"va":[2,2],"fail":[],"noack":[],"pumps":[["pclosed","pcnoflow"],["pclosed","pcnoflow"],["pclosed","pcnoflow"],["pclosed","pcnoflow"]],"events":[["AC","startexec",null],["CR","startreport",null],["AC","emergencystop",false],["AC","cfailures",false],["AC","levelbelowmin",null],["CR","startpumps",null],["CR","endreport",null],["AR","failuresrepairs",null]],"out":["normal",[],"popen",[],[],[],[]],"next":{"qc":[17,41],"vc":[0,3]}},{"true":[29,2],"valve":false,"flow":[false,false,false,false],"limits":{"qc":[17,41],"vc":[0,3]},"mode":"normal","new":"degraded","inp":[[],["popen","popen","pclosed","popen"],["pcnoflow","pcnoflow","pcnoflow","pcnoflow"],29,2,[],[]],"qa":[29,29],"va":[2,2],"fail":["pfail 3"],"noack":["pfail 3"],"pumps":[["pwaiting","pcnoflow"],["pwaiting","pcnoflow"],["pfailed","pcnoflow"],["pwaiting","pcnoflow"]],"events":[["AC","startexec",null],["CR","startreport",null],["AC","emergencystop",false],["AC","nonqfailure",true],["CR","reportmode","degraded"],["AC","levelbelowmin",null],["CR","startpumps",null],["CR","endreport",null],["AR","failuresrepairs",null]],"out":["degraded",[],"popen",["pfail 3"],[],[],[]],"next":{"qc":[22,46],"vc":[0,3]}},{"true":[34,2],"valve":false,"flow":[true,true,false,true],"limits":{"qc":[22,46],"vc":[0,3]},"mode":"degraded","new":"degraded","inp":[[],["popen","popen","pclosed","popen"],["pcflow","pcflow","pcnoflow","pcflow"],34,2,["pfail 3"],[]],"qa":[34,34],"va":[2,2],"fail":["pfail 3"],"noack":[],"pumps":[["popen","pcflow"],["popen","pcflow"],["pfailed","pcnoflow"],["popen","pcflow"]],"events":[["AC","startexec",null],["CR","startreport",null],["AC","emergencystop",false],["AC","qfailure",false],["AC","cfailures",true],["AC","levelbelowmin",null],["CR","startpumps",null],["CR","endreport",null],["AR","failuresrepairs",null]],"out":["degraded",[],"popen",[],[],[],[]],"next":{"qc":[27,51],"vc":[0,3]}},{"true":[39,2],"valve":false,"flow":[true,true,false,true],"limits":{"qc":[27,51],"vc":[0,3]},"mode":"degraded","new":"normal","inp":[[],["popen","popen","popen","popen"],["pcflow","pcflow","pcflow","pcflow"],39,2,[],["pfail 3"]],"qa":[39,39],"va":[2,2],"fail":[],"noack":[],"pumps":[["popen","pcflow"],["popen","pcflow"],["popen","pcflow"],["popen","pcflow"]],"events":[["AC","startexec",null],["CR","startreport",null],["AC","emergencystop",false],["AC","qfailure",false],["AC","cfailures",false],["CR","reportmode","normal"],["AC","levelbelowmin",null],["CR","startpumps",null],["CR","endreport",null],["AR","failuresrepairs",null]],"out":["normal",[],"popen",[],[],["pfail 3"],[]],"next":{"qc":[37,61],"vc":[0,3]}},{"true":[49,2],"valve":false,"flow":[true,true,true,true],"limits":{"qc":[37,61],"vc":[0,3]},"mode":"normal","new":"normal","inp":[[],["popen","popen","popen","popen"],["pcflow","pcflow","pcflow","pcflow"],49,2,[],[]],"qa":[49,49],"va":[2,2],"fail":[],"noack":[],"pumps":[["popen","pcflow"],["popen","pcflow"],["popen","pcflow"],["popen","pcflow"]],"events":[["AC","startexec",null],["CR","startreport",null],["AC","emergencystop",false],["AC","cfailures",false],["AC","levelokay",true],["CR","stoppumps",null],["CR","endreport",null],["AR","failuresrepairs",null]],"out":["normal",[],"pclosed",[],[],[],[]],"next":{"qc":[27,51],"vc":[0,3]}},{"true":[42,1],"valve":false,"flow":[false,false,false,false],"limits":{"qc":[27,51],"vc":[0,3]},"mode":"normal","new":"rescue","inp":[[],["pclosed","pclosed","pclosed","pclosed"],["pcnoflow","pcnoflow","pcnoflow","pcnoflow"],0,1,[],[]],"qa":[27,51],"va":[1,1],"fail":["qfail"],"noack":["qfail"],"pumps":[["pclosed","pcnoflow"],["pclosed","pcnoflow"],["pclosed","pcnoflow"],["pclosed","pcnoflow"]],"events":[["AC","startexec",null],["CR","startreport",null],["AC","emergencystop",false],["AC","qfailure",true],["CR","reportmode","rescue"],["AC","levelbelowmin",null],["CR","startpumps",null],["CR","endreport",null],["AR","failuresrepairs",null]],"out":["rescue",["levelFailureDetection"],"popen",[],[],[],[]],"next":{"qc":[10,58],"vc":[0,3]}},{"true":[37,1],"valve":false,"flow":[false,false,false,false],"limits":{"qc":[10,58],"vc":[0,3]},"mode":"rescue","new":"rescue","inp":[[],["popen","popen","popen","popen"],["pcnoflow","pcnoflow","pcnoflow","pcnoflow"],0,1,["qfail"],[]],"qa":[10,58],"va":[1,1],"fail":["qfail"],"noack":[],"pumps":[["pwaiting","pcnoflow"],["pwaiting","pcnoflow"],["pwaiting","pcnoflow"],["pwaiting","pcnoflow"]],"events":[["AC","startexec",null],["CR","startreport",null],["AC","emergencystop",false],["AC","qfailure",true],["AC","levelbelowmin",null],["CR","startpumps",null],["CR","endreport",null],["AR","failuresrepairs",null]],"out":["rescue",[],"popen",[],[],[],[]],"next":{"qc":[13,85],"vc":[0,3]}},{"true":[52,1],"valve":false,"flow":[true,true,true,true],"limits":{"qc":[13,85],"vc":[0,3]},"mode":"rescue","new":"normal","inp":[[],["popen","popen","popen","popen"],["pcflow","pcflow","pcflow","pcflow"],52,1,[],["qfail"]],"qa":[52,52],"va":[1,1],"fail":[],"noack":[],"pumps":[["popen","pcflow"],["popen","pcflow"],["popen","pcflow"],["popen","pcflow"]],"events":[["AC","startexec",null],["CR","startreport",null],["AC","emergencystop",false],["AC","qfailure",false],["AC","cfailures",false],["CR","reportmode","normal"],["AC","levelokay",true],["CR","stoppumps",null],["CR","endreport",null],["AR","failuresrepairs",null]],"out":["normal",["levelRepairedAcknowledgement"],"pclosed",[],[],[],[]],"next":{"qc":[35,59],"vc":[0,3]}},{"true":[47,1],"valve":false,"flow":[false,false,false,false],"limits":{"qc":[35,59],"vc":[0,3]},"mode":"normal","new":"degraded","inp":[[],["pclosed","pclosed","pclosed","pclosed"],["pcnoflow","pcnoflow","pcnoflow","pcnoflow"],47,50,[],[]],"qa":[47,47],"va":[0,3],"fail":["vfail"],"noack":["vfail"],"pumps":[["pclosed","pcnoflow"],["pclosed","pcnoflow"],["pclosed","pcnoflow"],["pclosed","pcnoflow"]],"events":[["AC","startexec",null],["CR","startreport",null],["AC","emergencystop",false],["AC","nonqfailure",true],["CR","reportmode","degraded"],["AC","levelokay",true],["CR","stoppumps",null],["CR","endreport",null],["AR","failuresrepairs",null]],"out":["degraded",["steamFailureDetection"],"pclosed",[],[],[],[]],"next":{"qc":[20,59],"vc":[0,3]}},{"true":[42,1],"valve":false,"flow":[false,false,false,false],"limits":{"qc":[20,59],"vc":[0,3]},"mode":"degraded","new":"emergencyStop","inp":[[],["pclosed","pclosed","pclosed","pclosed"],["pcnoflow","pcnoflow","pcnoflow","pcnoflow"],0,50,["vfail"],[]],"qa":[20,59],"va":[0,3],"fail":["qfail","vfail"],"noack":["qfail"],"pumps":[["pclosed","pcnoflow"],["pclosed","pcnoflow"],["pclosed","pcnoflow"],["pclosed","pcnoflow"]],"events":[["AC","startexec",null],["CR","startreport",null],["AC","emergencystop",true],["CR","reportmode","emergencyStop"],["CR","endreport",null],["AR","failuresrepairs",null]],"out":["emergencyStop",["levelFailureDetection"],"pclosed",[],[],[],[]],"next":{"qc":[0,71],"vc":[0,3]}}]}</script>
+<script>
+{
+const $=i=>document.getElementById(i),D=JSON.parse($('run').textContent),R=D.rows,K=D.const,N=R.length;
+const TALE=[
+'The boiler is too full: 74 is above N₂. The Controller opens the valve and keeps the pumps off.',
+'The valve has drained 20. A level of 54 lies between N₁ and N₂, so the valve closes and the program reports that it is ready.',
+'The plant answers that its units are ready. The level is right and nothing has failed: normal mode begins.',
+'The boiler now gives steam, and the level falls to 49. That is still fine, so nothing changes.',
+'39 is below N₁. All four pumps are ordered to start. A started pump needs five seconds before it pours.',
+'Pump 3 did not start: it reports closed although it was ordered to open. The other three have only just started. Mode: degraded.',
+'Three pumps pour. The controller of pump 3 shows no flow, but that is right for a blocked pump, so it is not blamed.',
+'Pump 3 is repaired, and no failure is left: back to normal. At 39 the level is still just below N₁, so the pumps keep running.',
+'All four pumps pour and the level reaches 49. The pumps are ordered to stop.',
+'The level sensor reads 0, but only 27 to 51 is possible, so the sensor has failed. Mode: rescue. The program goes on with the range.',
+'The sensor is still broken. The estimate is based on an estimate, so it widens to 10 to 58. The pumps stay switched on.',
+'The sensor is repaired and reads 52, inside the expected 13 to 85. Mode: normal. The pumps stop.',
+'The steam sensor reads 50, but this boiler can give 3 at most. That sensor has failed, and the mode is degraded. The level is still measured.',
+'Now the level sensor fails too. Without steam and level the estimate cannot be trusted: emergency stop. The true level, 42, was safe, but the program can no longer know that.'];
+const UNIT={qfail:'level sensor',vfail:'steam sensor'},unit=f=>UNIT[f]||f.replace('pcfail','controller of pump').replace('pfail','pump');
+const set=(s,f=x=>x)=>s.length?s.map(f).join(', '):'none';
+const IN=[['signals',r=>set(r)],['pump states',r=>r.map(x=>x=='popen'?'open':'closed').join(', ')],['flow seen by the pump controllers',r=>r.map(x=>x=='pcflow'?'flow':'no flow').join(', ')],['water level',r=>r],['steam rate',r=>r],['acknowledged failures',r=>set(r,unit)],['repaired units',r=>set(r,unit)]];
+const OUT=[['mode',r=>r],['signals',r=>set(r)],['pump order',r=>r=='popen'?'all open':'all closed'],['pump failures',r=>set(r,unit)],['pump controller failures',r=>set(r,unit)],['pump repairs acknowledged',r=>set(r,unit)],['pump controller repairs acknowledged',r=>set(r,unit)]];
+const yes=(a,b)=>v=>v?a:b;
+const SAY={startexec:()=>'The Analyser has finished; the Controller may begin.',startreport:()=>'The Controller asks the Reporter to start a new report.',
+emergencystop:yes('There is a reason for an emergency stop.','No reason for an emergency stop.'),sbwaiting:yes('The boiler is waiting for the program.','The boiler is not waiting yet.'),vzero:yes('No steam leaves the boiler, as it must be at the start.','Steam leaves the boiler.'),
+qfailure:yes('The level sensor has failed.','The level sensor works.'),nonqfailure:yes('Something other than the level sensor has failed.','Nothing else has failed.'),cfailures:yes('At least one unit has failed.','No unit has failed.'),
+physicalunitsready:yes('The plant has said that its units are ready.','The plant has not yet said that its units are ready.'),levelokay:yes('The level lies between N₁ and N₂.','The level does not lie between N₁ and N₂.'),
+levelbelowmin:()=>'The level can be below N₁: water is needed.',levelabovemax:()=>'The level is above N₂: too much water.',sendprogready:()=>'Tell the plant that the program is ready.',
+startpumps:()=>'Order all pumps to start.',stoppumps:()=>'Order all pumps to stop.',openvalve:()=>'Order the valve to open.',closevalve:()=>'Order the valve to close.',reportmode:v=>'The Controller changes the mode to '+v+'.',endreport:()=>'The report is complete.',
+failuresrepairs:()=>'The Analyser passes on new failures and repairs.'};
+const rng=a=>a[0]==a[1]?''+a[0]:a[0]+' to '+a[1];
+const S=[],first=[];
+R.forEach((r,n)=>{first.push(S.length);const add=(k,o)=>S.push({n,k,d:620,...o});
+ add('flow',{d:n?2600:900,who:'T',name:'clocktick',say:n?'Five seconds pass. '+(r.flow.some(x=>x)?r.flow.filter(x=>x).length+' pumps pour. ':'')+(r.valve?'The valve is open. ':'')+(r.true[1]?'Steam leaves the boiler.':'No steam leaves the boiler.'):'The program starts.'});
+ add('msg',{p:'TA',name:'startcycle',say:'A new cycle begins.'});
+ IN.forEach(([t,f],i)=>add('msg',{p:'EA',i:i+1,name:'input'+(i+1),say:'Plant to Analyser, '+t+': '+f(r.inp[i])+'.',d:i==3||i==4?900:480}));
+ const old=n?R[n-1].fail:[],nu=r.fail.filter(f=>!old.includes(f)),ok=old.filter(f=>!r.fail.includes(f));
+ add('think',{who:'A',name:'Analyse',d:1700,say:(nu.length?'New failure: '+set(nu,unit)+'. ':ok.length?'Working again: '+set(ok,unit)+'. ':r.fail.length?'Still failed: '+set(r.fail,unit)+'. ':'Everything is as expected. ')+'The level is '+rng(r.qa)+'.'});
+ r.events.forEach(([p,name,v])=>add('msg',{p,name,v,d:name=='reportmode'?1300:780,say:SAY[name](v)}));
+ OUT.forEach(([t,f],i)=>add('msg',{p:'RE',o:i+1,name:'output'+(i+1),say:'Reporter to plant, '+t+': '+f(r.out[i])+'.',d:i<3?700:420}));
+ if(n<N-1){add('msg',{p:'RA',name:'pumps',say:'The Reporter tells the Analyser what was ordered.'});add('limits',{who:'A',name:'SetExpectedValues',d:1300,say:'In the next cycle the level must be '+rng(r.next.qc)+'.'});}
+ else add('end',{name:'End of the run',d:2500,say:'The program stays in emergencyStop.'});
+});
+// ---------- pictures
+const Y=l=>326-l*2.7,X0=128,X1=300;
+const PATH={TA:[[262,48],[212,48]],EA:[[4,92],[64,92]],AC:[[212,104],[326,104],[326,150]],CR:[[326,238],[326,310],[212,310]],AR:[[160,130],[160,262]],RA:[[112,262],[112,130]],RE:[[64,310],[4,310]]};
+const NAMES={popen:'open',pwait:'starting',pclosed:'closed',pfail:'failed'};
+function at(p,t){let L=0;const s=[];for(let i=1;i<p.length;i++){const l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);s.push(l);L+=l}
+ let d=t*L;for(let i=0;i<s.length;i++){if(d<=s[i]||i==s.length-1){const f=d/s[i];return[0,1].map(k=>p[i][k]+(p[i+1][k]-p[i][k])*f)}d-=s[i]}}
+$('plant').innerHTML=`<defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4db4e6"/><stop offset="1" stop-color="#17618f"/></linearGradient><linearGradient id="m" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#5a403a"/><stop offset=".35" stop-color="#3a231f"/><stop offset="1" stop-color="#1f0e0c"/></linearGradient><clipPath id="c"><rect x="${X0}" y="40" width="${X1-X0}" height="292" rx="38"/></clipPath></defs>
+<path d="M214 40V18H400" fill="none" stroke="url(#m)" stroke-width="20"/><path d="M214 40V18H400" fill="none" stroke="#2a1512" stroke-width="20"/><path d="M214 40V18H400" fill="none" stroke="#5a403a" stroke-width="12"/>
+<g id="puffs"></g>
+<g id="pipes"></g>
+<path d="M270 330V350H400" fill="none" stroke="#2a1512" stroke-width="16"/><path id="drain" d="M270 330V350H400" fill="none" stroke="#4db4e6" stroke-width="8" stroke-dasharray="12 8"/>
+<rect x="${X0-9}" y="31" width="${X1-X0+18}" height="310" rx="47" fill="url(#m)"/><rect x="${X0}" y="40" width="${X1-X0}" height="292" rx="38" fill="#f1e4de"/>
+<g clip-path="url(#c)"><path id="water" fill="url(#w)"/></g>
+${[['M₁',K.M1],['N₁',K.N1],['N₂',K.N2],['M₂',K.M2]].map(([a,l])=>`<path d="M${X0} ${Y(l)}H${X1+16}" stroke="#2a1512" stroke-width="${a[0]=='M'?2:1.5}" stroke-dasharray="${a[0]=='M'?'':'5 4'}" clip-path="url(#c)"/><path d="M${X1+9} ${Y(l)}h9" stroke="#fff" stroke-width="2"/><text x="${X1+23}" y="${Y(l)+6}" fill="#fff" font-size="18">${a} ${l}</text>`).join('')}
+<g id="exp"><path id="br" fill="none" stroke="#2a1512" stroke-width="7"/><path id="br2" fill="none" stroke="#f4c552" stroke-width="4"/></g>
+<text x="4" y="24" font-size="17" fill="#fff">true level</text><text id="lv" x="4" y="58" font-size="36" font-weight="600" fill="#fff"></text><text id="xp" x="282" text-anchor="end" font-size="16" fill="#1d1311" stroke="#f1e4de" stroke-width="4" paint-order="stroke"></text>
+<g id="rd"><path d="M0 0l-14 -8v16z" fill="#1d1311"/><text x="4" y="6" font-size="17" font-weight="600" fill="#1d1311" stroke="#f1e4de" stroke-width="4" paint-order="stroke"></text></g>
+<text id="st" x="396" y="54" text-anchor="end" font-size="17" fill="#fff"></text><text id="sr" x="396" y="75" text-anchor="end" font-size="17" font-weight="600" fill="#f4c552"></text><g id="va"></g>
+<g id="pu"></g>`;
+const PY=i=>96+i*64;
+$('pipes').innerHTML=[0,1,2,3].map(i=>`<path d="M52 ${PY(i)}H${X0}" stroke="#2a1512" stroke-width="14"/><path id="f${i}" d="M60 ${PY(i)}H${X0-4}" stroke="#4db4e6" stroke-width="7" stroke-dasharray="11 7"/>`).join('');
+$('pu').innerHTML=[0,1,2,3].map(i=>`<g transform="translate(36 ${PY(i)})"><circle id="d${i}" r="20" stroke="#2a1512" stroke-width="4"/><path id="r${i}" d="M0 -13V13M-13 0H13" stroke-width="5" stroke-linecap="round"/><text id="t${i}" y="37" x="-32" font-size="16" fill="#fff"></text></g>`).join('');
+const BOX={A:[64,20,148,110,'Analyser'],T:[262,20,130,64,'Timer'],C:[238,150,154,88,'Controller'],R:[64,262,148,92,'Reporter']};
+$('procs').innerHTML=`<g fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3">${Object.values(PATH).map(p=>`<path d="M${p.map(q=>q.join(' ')).join('L')}"/>`).join('')}</g>
+<text x="2" y="82" font-size="16" fill="#fff">plant</text><text x="2" y="338" font-size="16" fill="#fff">plant</text>
+<path id="hot" fill="none" stroke="#f4c552" stroke-width="5"/>
+${Object.entries(BOX).map(([k,b])=>`<rect id="b${k}" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="7" fill="#2a1512" stroke-width="4"/><text x="${b[0]+12}" y="${b[1]+25}" font-size="21" font-weight="600" fill="#fff">${b[4]}</text><text id="x${k}" x="${b[0]+12}" y="${b[1]+48}" font-size="17" fill="#fff"></text><text id="z${k}" x="${b[0]+12}" y="${b[1]+69}" font-size="16" fill="#f0d9d2"></text><text id="u${k}" x="${b[0]+12}" y="${b[1]+90}" font-size="16" fill="#f0d9d2"></text>`).join('')}
+<g id="tok"><rect y="-14" height="28" rx="14" fill="#f4c552" stroke="#2a1512" stroke-width="2"/><text text-anchor="middle" y="6" font-size="17" font-weight="600" fill="#2a1512"></text></g>`;
+const T=(i,s)=>{const e=$(i);if(e.textContent!==s)e.textContent=s},A=(i,o)=>{const e=typeof i=='string'?$(i):i;for(const k in o)e.setAttribute(k,o[k])};
+const short=f=>f=='qfail'?'level sensor':f=='vfail'?'steam sensor':unit(f);
+let J=0,t=0,play=true,last=0,clock=0,shown=-1;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function draw(){
+ const s=S[J],r=R[s.n],p=R[s.n-1],b=first[s.n],e=S.slice(b,J+1),past=f=>e.some((x,i)=>f(x)&&(i<e.length-1||t>=.95||calm.matches)),q=calm.matches?1:t;
+ const flowing=s.k=='flow',lv=flowing&&p?p.true[0]+(r.true[0]-p.true[0])*q:r.true[0];
+ const wy=Y(lv),wob=calm.matches?0:Math.sin(clock/420)*2.2;
+ A('water',{d:`M100 ${wy+wob}C160 ${wy-4-wob} 200 ${wy+4+wob} 230 ${wy}S290 ${wy-3+wob} 330 ${wy-wob}V345H100Z`});
+ T('lv',''+Math.round(lv));
+ // what the sensor said
+ const got4=past(x=>x.i==4),got5=past(x=>x.i==5),qr=got4?r.inp[3]:p?p.inp[3]:null,vr=got5?r.inp[4]:p?p.inp[4]:null;
+ $('rd').style.display=qr==null?'none':'';if(qr!=null){A('rd',{transform:`translate(${X0+16} ${Math.min(Y(qr),318)})`});T0($('rd').lastChild,'reads '+qr)}
+ // expected range
+ const lim=past(x=>x.k=='limits')?r.next.qc:r.limits.qc,d=`M${X1-14} ${Y(lim[1])}H${X1-4}V${Y(lim[0])}H${X1-14}`;A('br',{d});A('br2',{d});A('xp',{y:Math.max(Y(lim[1])-7,66),x:lim[1]>88?272:282});T('xp','expected '+rng(lim));
+ // steam
+ const v=r.true[1];T('st','steam '+v);T('sr',vr!=null&&vr!=v&&got5?'reads '+vr:'');
+ let h='';if(v&&!calm.matches)for(let i=0;i<4+v*2;i++){const a=((clock/2600+i/(4+v*2))%1);h+=`<circle cx="${224+a*180}" cy="${18+Math.sin(i*2+a*7)*3}" r="${3+a*4}" fill="#fff" opacity="${.95-a*.6}"/>`}$('puffs').innerHTML=h;
+ // orders reach the plant with the outputs
+ const o2=past(x=>x.o==2),o3=past(x=>x.o==3),valve=o2&&r.out[1].includes('closeValve')?false:o2&&r.out[1].includes('openValve')?true:r.valve;
+ A('drain',{'stroke-dashoffset':-clock/22,opacity:valve?1:0});
+ $('va').innerHTML=`<g transform="translate(322 350)"><path d="M-13 -11L13 11V-11L-13 11Z" fill="${valve?'#4db4e6':'#7d5b53'}" stroke="#2a1512" stroke-width="3"/></g><text x="256" y="360" text-anchor="end" font-size="17" fill="#fff">valve ${valve?'open':'closed'}</text>`;
+ const cmd=p?p.out[2]:'pclosed',judged=past(x=>x.k=='think'),F=judged?r.fail:p?p.fail:[];
+ for(let i=0;i<4;i++){let k=r.flow[i]||past(x=>x.i==3)&&r.inp[2][i]=='pcflow'?'popen':cmd=='popen'?'pwait':'pclosed';if(o3)k=r.out[2]=='pclosed'?'pclosed':k=='popen'?'popen':'pwait';if(F.includes('pfail '+(i+1)))k='pfail';
+  A('d'+i,{fill:{popen:'#4db4e6',pwait:'#f4c552',pclosed:'#7d5b53',pfail:'#fff'}[k]});A('r'+i,{stroke:'#2a1512',d:k=='pfail'?'M-9 -9L9 9M-9 9L9 -9':'M0 -12V12M-12 0H12',transform:`rotate(${k=='popen'&&!calm.matches?clock/4%360:0})`});
+  A('f'+i,{opacity:k=='popen'?1:0,'stroke-dashoffset':-clock/20});T('t'+i,'pump '+(i+1)+' '+NAMES[k])}
+ // processes
+ const m=past(x=>x.name=='reportmode')?r.new:r.mode,qa=judged?r.qa:p?p.qa:null;
+ T('xT',flowing?'tick '+(p?Math.min(5,1+Math.floor(q*5)):1)+' of 5':'waiting');
+ T('xA',qa?'level '+rng(qa):'');T('zA',F.length?short(F[0])+' failed':'no failure');T('uA',F[1]?short(F[1])+' failed':'');
+ T('xC',m);T('zC',past(x=>x.name=='startexec')&&!past(x=>x.name=='endreport')?'deciding':'waiting');
+ const rep=past(x=>x.name=='startreport');T('xR',!rep?'waiting':past(x=>x.name=='startpumps')?'pumps: open':past(x=>x.name=='stoppumps')?'pumps: closed':m=='emergencyStop'?'pumps: closed':'');T('zR',past(x=>x.name=='openvalve')&&rep?'valve: open':past(x=>x.name=='closevalve')&&rep?'valve: closed':'');
+ for(const k in BOX)A('b'+k,{stroke:(s.who==k||(s.p||'').includes(k))?'#f4c552':k=='C'&&m=='emergencyStop'?'#fff':'#2a1512'});
+ const tok=$('tok');if(s.p){const P=PATH[s.p],f=Math.min(1,q*1.35),u=f*f*(3-2*f),[x,y]=at(P,u),txt=s.name+(s.v==null?'':typeof s.v=='boolean'?(s.v?'.True':'.False'):'.'+s.v),w=txt.length*8.1+22;tok.style.display='';
+  A(tok,{transform:`translate(${Math.max(w/2+2,Math.min(398-w/2,x))} ${y})`});A(tok.firstChild,{x:-w/2,width:w});T0(tok.lastChild,txt);A('hot',{d:'M'+P.map(z=>z.join(' ')).join('L')})}else{tok.style.display='none';A('hot',{d:''})}
+ if(shown!==J){shown=J;T('cy',`Cycle ${s.n+1} of ${N}`);T('tale',TALE[s.n]);$('ev').innerHTML='<b></b><span></span>';$('ev').firstChild.textContent=s.name;$('ev').lastChild.textContent=s.say;$('pos').value=J;$('pos').setAttribute('aria-valuetext',`cycle ${s.n+1}, ${s.name}`);mark()}
+}
+const T0=(e,s)=>{if(e.textContent!==s)e.textContent=s};
+// ---------- timeline
+const MODES=['emergencyStop','rescue','degraded','normal','initialisation'];
+let gx=()=>0;
+function chart(){const W=$('time').clientWidth,L=104,g=(W-L-8)/N,y=l=>236-l*2.2,ly=i=>272+i*26;gx=n=>L+g*(n+.5);
+ A('time',{viewBox:`0 0 ${W} 408`});
+ const li=(a,l)=>`<path d="M${L} ${y(l)}H${W-8}" stroke="var(--line)" stroke-width="1.5"/><text x="${L-10}" y="${y(l)+5}" text-anchor="end" font-size="16" fill="var(--soft)">${a} ${l}</text>`;
+ const pts=R.map((r,n)=>[gx(n),y(r.true[0])]);
+ $('time').innerHTML=`<rect id="cur" y="8" width="${g}" height="400" fill="var(--now)" rx="4"/><text x="0" y="26" font-size="17" font-weight="600" fill="var(--ink)">water level</text>`+li('M₂',K.M2)+li('N₂',K.N2)+li('N₁',K.N1)+li('M₁',K.M1)
+ +R.map((r,n)=>r.qa[0]<r.qa[1]?`<rect x="${gx(n)-g*.36}" width="${g*.72}" y="${y(r.qa[1])}" height="${y(r.qa[0])-y(r.qa[1])}" rx="4" fill="var(--water)" opacity=".28"/>`:'').join('')
+ +`<path d="M${pts.map(p=>p.join(' ')).join('L')}" fill="none" stroke="var(--water)" stroke-width="2.5"/>`+pts.map((p,n)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--water)" stroke="var(--bg)" stroke-width="2"/>`+(g>34||n%3==0||n==N-1?`<text x="${p[0]}" y="${p[1]-11}" text-anchor="middle" font-size="15" fill="var(--ink)">${R[n].true[0]}</text>`:'')).join('')
+ +MODES.map((m,i)=>`<path d="M${L} ${ly(i)}H${W-8}" stroke="var(--line)"/><text x="${L-10}" y="${ly(i)+5}" text-anchor="end" font-size="16" fill="var(--ink)">${m}</text>`).join('')
+ +R.map((r,n)=>{const i=MODES.indexOf(r.new),k=n<N-1?MODES.indexOf(R[n+1].new):i;return `<path d="M${gx(n)} ${ly(i)}H${gx(n)+(n<N-1?g:0)}V${ly(k)}" fill="none" stroke="var(--ink)" stroke-width="2"/>`}).join('')
+ +R.map((r,n)=>`<circle cx="${gx(n)}" cy="${ly(MODES.indexOf(r.new))}" r="6" fill="${r.new=='emergencyStop'?'var(--alarm)':'var(--ink)'}" stroke="var(--bg)" stroke-width="2"/><text x="${gx(n)}" y="403" text-anchor="middle" font-size="15" fill="var(--soft)">${n+1}</text>`).join('')
+ +`<text x="${L-10}" y="403" text-anchor="end" font-size="15" fill="var(--soft)">cycle</text>`
+ +R.map((r,n)=>`<rect x="${L+g*n}" y="0" width="${g}" height="408" fill="transparent"><title>Cycle ${n+1}: true level ${r.true[0]}, sensor reads ${r.inp[3]}, program: ${rng(r.qa)}, ${r.new}</title></rect>`).join('');mark()}
+function mark(){const c=$('cur');if(c)c.setAttribute('x',gx(S[J].n)-c.getAttribute('width')/2)}
+$('time').addEventListener('click',e=>{const W=$('time').clientWidth,n=Math.floor((e.clientX-$('time').getBoundingClientRect().left-104)/((W-112)/N));if(n>=0&&n<N)go(first[n])});
+const ro=new ResizeObserver(chart);ro.observe($('time'));
+// ---------- control
+function go(j,stop){J=Math.max(0,Math.min(S.length-1,j));t=stop?1:0;if(stop)run(false);draw()}
+function run(on){play=on;$('play').textContent=on?'Pause':'Play'}
+function tick(now){const dt=Math.min(100,now-last);last=now;if(!document.hidden){if(play||!calm.matches)clock+=dt;if(play){t+=dt*$('speed').value/S[J].d;if(t>=1){if(J<S.length-1){J++;t=0}else{t=1;run(false)}}}draw()}requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(!play&&J==S.length-1){J=0;t=0}run(!play)};
+$('next').onclick=()=>go(first[Math.min(N-1,S[J].n+1)]);$('prev').onclick=()=>go(first[Math.max(0,S[J].n-(J-first[S[J].n]<2?1:0))]);
+$('fwd').onclick=()=>go(J+1,true);$('back').onclick=()=>go(J-1,true);
+$('pos').max=S.length-1;$('pos').oninput=e=>go(+e.target.value,true);
+$('src').textContent=`Every event was recorded from the CircusMC animator, running the typechecked model of the whole system: ${N} cycles in ${D.rec.steps} steps. In each cycle the seven outputs were compared with a separate reference and agree. The events between the processes are hidden in the model; all ${D.rec.hidden} of them were found again in the recording, in the order shown here.`;
+$('cons').textContent=`Constants of this run: capacity C = ${K.C}, limits M₁ = ${K.M1}, N₁ = ${K.N1}, N₂ = ${K.N2}, M₂ = ${K.M2}, one pump pours P = ${K.P} per second, maximum steam W = ${K.W}, maximum change of the steam rate U₁ = U₂ = ${K.U1}. Model after Woodcock's steam boiler report (2001) and the 2016 thesis, with later corrections.`;
+const h=/^#cycle-(\d+)$/.exec(location.hash);if(h&&h[1]>=1&&h[1]<=N)J=first[h[1]-1];
+run(!calm.matches);chart();draw();requestAnimationFrame(n=>{last=n;tick(n)});
+}
+</script>
+</body>
+</html>

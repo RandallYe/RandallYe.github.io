@@ -26,10 +26,10 @@ npm run preview                # http://127.0.0.1:4321/
 ## Add a new post
 
 1. Put the Markdown, and any SVG or PNG figures, in `posts/<theme>/`. Reference a figure by bare filename (`![alt](fig.png)`, not `./fig.png`). SVGs are inlined and follow the theme; PNGs are bundled as hashed assets and keep their own colours. It must open with a plain `# Title` and then an italic one-line standfirst, which becomes the page summary.
-2. Add an entry to `MARKDOWN_POSTS` in `scripts/migrate-markdown-post.mjs`: `id` (the URL slug), `dir`, `file`, `date`, `dateLabel`, `math` and `figures` (the exact number). `thumbnail` is optional; without one the post is listed as a text-only card. Then run `node scripts/migrate-markdown-post.mjs`.
+2. Add an entry to `MARKDOWN_POSTS` in `scripts/migrate-markdown-post.mjs`: `id` (the URL slug), `dir`, `file`, `date`, `dateLabel`, `math` and `figures` (the exact number). `thumbnail` is optional; without one the post is listed as a text-only card. `animation` is optional too: it names a self-contained HTML page in the same folder that the post embeds with a relative `<iframe src>`. The migration writes a copy to `public/posts/<id>/` with its Google Fonts link replaced by local Barlow files, which must be in `public/posts/<id>/fonts/` with their licence (`ANIMATION_FONTS` lists them and their hashes), and fails if that link is missing or another remote URL remains; edit the source, never the copy. Then run `node scripts/migrate-markdown-post.mjs`.
 3. Update the checks that name the current posts, or `npm run verify` fails:
    - `scripts/posts.test.mjs`: the post ids, the order and a test for the new record;
-   - `scripts/check-posts-output.py`: the slug list, listing thumbnails and order, unpublished folders, and the homepage "Latest post" card;
+   - `scripts/check-posts-output.py`: the slug list, listing thumbnails and order, unpublished folders, embedded frames, and the homepage "Latest post" card;
    - `scripts/check-metadata-output.py`: the sitemap page count.
 4. Optionally announce it with a note in `src/content/news/`.
 
