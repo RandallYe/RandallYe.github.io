@@ -5,9 +5,9 @@ import { createHash } from 'node:crypto';
 const root = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8');
 
-test('posts contain the two selected archive articles, the SEFM/DataMod report and five authored Markdown posts', () => {
+test('posts contain the two selected archive articles, the SEFM/DataMod report and six authored Markdown posts', () => {
   const posts = JSON.parse(read('src/data/posts.json'));
-  assert.deepEqual(posts.map(post => post.id).sort(), ['ai-formal-software-engineering', 'formal-analysis-loop', 'qanad-review-timeline', 'sefm-datamod-report', 'steady-state-probabilities', 'steam-boiler-circus-animation', 'temporal-logic', 'unified-formal-framework-for-blockchain']);
+  assert.deepEqual(posts.map(post => post.id).sort(), ['ai-formal-software-engineering', 'circusmc-three-locks', 'formal-analysis-loop', 'qanad-review-timeline', 'sefm-datamod-report', 'steady-state-probabilities', 'steam-boiler-circus-animation', 'temporal-logic', 'unified-formal-framework-for-blockchain']);
   const audit = JSON.parse(read('docs/old-entry-inventory.json'));
   for (const post of posts) {
     if (post.sourcePath.startsWith('post/')) {
@@ -37,8 +37,8 @@ test('posts contain the two selected archive articles, the SEFM/DataMod report a
     }
   }
   // Markdown-post folders are not copied into public/: it holds the preserved SEFM report and
-  // the generated copy of the steam boiler animation, and nothing else.
-  assert.deepEqual(readdirSync(new URL('public/posts/', root)).sort(), ['SEFM_DataMod', 'steam-boiler-circus-animation']);
+  // the generated copies of the steam boiler animation and the CircusMC locks page, and nothing else.
+  assert.deepEqual(readdirSync(new URL('public/posts/', root)).sort(), ['SEFM_DataMod', 'circusmc-three-locks', 'steam-boiler-circus-animation']);
   assert.ok(posts.find(post => post.id === 'temporal-logic').body.includes('plato.stanford.edu/entries/logic-temporal/'));
   assert.ok(posts.find(post => post.id === 'steady-state-probabilities').body.includes('expected-value-of-the-number-of-visits'));
   const report = posts.find(post => post.id === 'sefm-datamod-report');
@@ -180,7 +180,7 @@ test('the formal analysis loop post is rebuilt from the author’s Markdown with
   assert.equal(post.sourceSha256, createHash('sha256').update(source).digest('hex'));
   assert.deepEqual(buildPostRecord(config), post);
   assert.deepEqual([...posts].sort(newestFirst), posts);
-  assert.equal(posts[2].id, 'formal-analysis-loop');
+  assert.equal(posts[3].id, 'formal-analysis-loop');
   assert.equal(post.date, '2026-12-10');
   assert.equal(post.dateLabel, '10 December 2026');
   assert.equal(post.title, 'Formal analysis loop: AI reads, Agda models, Haskell tests, the team decides');
@@ -215,7 +215,7 @@ test('the unified framework post is rebuilt from the author’s Markdown with it
   assert.equal(post.sourcePath, 'posts/Unified_formal_framework_for_blockchain/bridge_gaps_from_theoretical_blockchain_consensus_papers_to_product_implementations.md');
   assert.equal(post.sourceSha256, createHash('sha256').update(source).digest('hex'));
   assert.deepEqual(buildPostRecord(MARKDOWN_POSTS.find(entry => entry.id === post.id)), post);
-  assert.equal(posts[1].id, post.id);
+  assert.equal(posts[2].id, post.id);
   assert.equal(post.date, '2026-12-17');
   assert.equal(post.dateLabel, '17 December 2026');
   assert.equal(post.title, 'Bridge gaps from theoretical blockchain consensus protocol papers to product implementations: formal methods perspective?');
@@ -248,7 +248,7 @@ test('the steam boiler post embeds a published copy of its animation with local 
   const config = MARKDOWN_POSTS.find(entry => entry.id === post.id);
   assert.equal(post.sourcePath, 'posts/202612-CircusMC_steam_boilder_animation/readme.md');
   assert.deepEqual(buildPostRecord(config), post);
-  assert.equal(posts[0].id, post.id);
+  assert.equal(posts[1].id, post.id);
   assert.equal(post.date, '2026-12-28');
   assert.equal(post.dateLabel, '28 December 2026');
   assert.equal(post.title, 'Steam boiler control: an animated Circus model');
@@ -292,6 +292,78 @@ test('the steam boiler post embeds a published copy of its animation with local 
   assert.throws(() => publishedAnimation(source.replace('</head>', '<script src="https://example.org/x.js"></script></head>')), /remote/);
 });
 
+test('the CircusMC locks post leads with its theme-aware picture and links to an unchanged copy of the interactive page', async () => {
+  const { MARKDOWN_POSTS, buildPostRecord, internalLinks, publishedAnimation } = await import('./migrate-markdown-post.mjs');
+  const posts = JSON.parse(read('src/data/posts.json'));
+  const post = posts.find(post => post.id === 'circusmc-three-locks');
+  assert.ok(post, 'circusmc-three-locks is not in posts.json');
+  const config = MARKDOWN_POSTS.find(entry => entry.id === post.id);
+  assert.equal(post.sourcePath, 'posts/202612-CircusMC_lock_demo/readme.md');
+  assert.deepEqual(buildPostRecord(config), post);
+  // It shares its date with the steam boiler post and was published later.
+  assert.equal(posts[0].id, post.id);
+  assert.equal(post.sameDayOrder, 1);
+  assert.equal(post.date, '2026-12-28');
+  assert.equal(post.dateLabel, '28 December 2026');
+  assert.equal(post.title, 'CircusMC: four tools, one question: what can happen next?');
+  // No number of locks: the refinement part uses four others besides the first three.
+  assert.equal(post.summary, "Small locks, explored with CircusMC's animator, model checker, graph export and refinement checker.");
+  assert.ok(!('resources' in post) && !('origin' in post));
+  // The picture leads the post and is its thumbnail.
+  const picture = '/posts/202612-CircusMC_lock_demo/four-tools.svg';
+  assert.ok(post.body.startsWith(`<figure><img src="${picture}" alt="Four small drawings.`));
+  assert.equal(post.body.match(/<img\b/g).length, 1);
+  assert.equal(post.thumbnail, picture);
+  // It is an SVG that follows both themes: every colour has a mapping, and no raster copy is left.
+  assert.deepEqual(readdirSync(new URL(config.dir, root)).sort(), ['circusmc-three-locks.html', 'four-tools.svg', 'readme.md']);
+  const { themeSvg } = await import('../src/lib/themed-svg.ts');
+  const css = read('src/styles/global.css');
+  const drawing = read(picture.slice(1));
+  assert.ok(!/\s(?:style|class|id)=|url\(|<image/.test(drawing), 'presentation attributes only');
+  assert.ok(!post.fixedPalette);
+  const colours = [...drawing.matchAll(/\s(fill|stroke)="([^"]+)"/g)].filter(([, , colour]) => colour !== 'none');
+  for (const [, attribute, colour] of colours) {
+    assert.ok(css.includes(`.themed-figure [${attribute}="${colour}"] { ${attribute}:var(--fig-`), `unmapped ${attribute} ${colour}`);
+  }
+  const inlined = themeSvg(drawing, 'figure-four-tools', 'Four tools');
+  assert.ok(inlined.startsWith('<svg class="themed-figure" aria-label="Four tools" ') && inlined.includes(' role="img"'));
+  // Counts from the interactive page: configurations and steps of the lock, once per state graph,
+  // each with one unreachable place, and the specification (3, 4) beside the lock (8, 14).
+  const parts = drawing.split('<!-- ').slice(1).map(part => [part.split(' -->')[0], (part.match(/<circle /g) ?? []).length, (part.match(/ fill="none"/g) ?? []).length]);
+  assert.deepEqual(parts, [['Animator', 34, 40], ['Model checker', 34, 40], ['Graph export', 34, 40], ['Refinement', 11, 18]]);
+  for (const [heading] of parts) assert.ok(drawing.includes(`>${heading}</text>`), heading);
+  // The interactive page is a long article of its own, so it is linked rather than embedded.
+  assert.ok(post.body.includes('<a href="circusmc-three-locks.html">'));
+  assert.ok(!post.body.includes('<iframe'));
+  assert.deepEqual(internalLinks(post.body), ['/research-projects/circus-model-checker/']);
+  assert.match(read('src/content/research-projects/circus-model-checker.md').split('\n---\n')[0], /^    url: \/posts\/circusmc-three-locks\/$/m);
+  // The page carries its own fonts, so the published copy is the source, byte for byte.
+  const source = read(`${config.dir}circusmc-three-locks.html`);
+  assert.equal(read(`public/posts/${post.id}/circusmc-three-locks.html`), source);
+  assert.equal(publishedAnimation(source, { embeddedFonts: true }), source);
+  // The numbers quoted in the post are those the page recorded from CircusMC.
+  assert.ok(post.body.includes('33 configurations') && source.includes('INVARIANT HOLDS over 33 configs'));
+  // Each embedded font family has its licence beside the page.
+  assert.deepEqual(readdirSync(new URL(`public/posts/${post.id}/`, root)).sort(), ['OFL-IBM-Plex-Mono.txt', 'OFL-Literata.txt', 'circusmc-three-locks.html']);
+  assert.deepEqual([...new Set([...source.matchAll(/font-family: '([^']+)';/g)].map(match => match[1]))].sort(), ['CircusMC Mono', 'Literata']);
+  // “Plex” is a reserved font name, so the reduced font has its own name; the original is only credited.
+  const markup = source.replace(/base64,[A-Za-z0-9+/=]+/g, '');
+  assert.deepEqual(markup.match(/[^\n]*Plex[^\n]*/g), ['<style>/* Literata and CircusMC Mono, both under the SIL Open Font License 1.1, reduced to the characters used here. CircusMC Mono is a renamed, reduced version of IBM Plex Mono. */']);
+  assert.equal(markup.match(/"CircusMC Mono"/g).length, 4);
+  // The page leads back to the post, whose folder it is published in.
+  assert.match(markup, /<header class="band" id="top">\n<p><a href="\.\/">Back to the post<\/a><\/p>\n<div class="head"><div><h1>/);
+  assert.equal(markup.match(/href="\.\/"/g).length, 1);
+  assert.match(read(`public/posts/${post.id}/OFL-Literata.txt`), /The Literata Project Authors[\s\S]*SIL OPEN FONT LICENSE Version 1\.1/);
+  assert.match(read(`public/posts/${post.id}/OFL-IBM-Plex-Mono.txt`), /IBM Corp\.[\s\S]*SIL OPEN FONT LICENSE Version 1\.1/);
+  // Embedded fonts are opt-in, and the option still rejects anything remote or missing.
+  const embedded = { embeddedFonts: true };
+  assert.throws(() => publishedAnimation(source), /Google Fonts/);
+  assert.throws(() => publishedAnimation(source.replace('</head>', '<link rel="stylesheet" href="https://fonts.googleapis.com/markup?family=Barlow">\n</head>'), embedded), /Google Fonts/);
+  assert.throws(() => publishedAnimation(source.replace('url(data:font/woff2', 'url(fonts/x.woff2'), embedded), /embed/);
+  assert.throws(() => publishedAnimation('<!DOCTYPE html><title>No fonts</title>', embedded), /embed/);
+  assert.throws(() => publishedAnimation(source.replace('</head>', '<script src="https://example.org/x.js"></script></head>'), embedded), /remote/);
+});
+
 test('AI-FSE further reading points to the site\'s Ongoing work routes', async () => {
   const { internalLinks, routeExists } = await import('./migrate-markdown-post.mjs');
   const { assertInternalRoutes } = await import('../src/lib/route-check.ts');
@@ -324,7 +396,7 @@ test('the QANAD post is an edited copy with recorded provenance, rebuilt from it
   // QANAD shares its date with the AI post, which is featured and so comes first.
   assert.equal(post.sameDayOrder, undefined);
   assert.equal(posts.find(entry => entry.id === 'ai-formal-software-engineering').sameDayOrder, 1);
-  assert.deepEqual(posts.slice(0, 4).map(entry => entry.id), ['steam-boiler-circus-animation', 'unified-formal-framework-for-blockchain', 'formal-analysis-loop', 'ai-formal-software-engineering']);
+  assert.deepEqual(posts.slice(0, 5).map(entry => entry.id), ['circusmc-three-locks', 'steam-boiler-circus-animation', 'unified-formal-framework-for-blockchain', 'formal-analysis-loop', 'ai-formal-software-engineering']);
   const source = readFileSync(new URL(post.sourcePath, root));
   assert.equal(post.title, 'Three years, two journals, one paper: the revision history of QANAD');
   assert.equal(post.summary, 'From a "comprehensive verification framework" to a precisely scoped model-driven tool.');

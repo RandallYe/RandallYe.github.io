@@ -502,6 +502,9 @@ h1 span {
 .themed-figure [fill="#99CCFF"] { fill:var(--fig-sky-bg); }
 .themed-figure [fill="#CFEDC0"] { fill:var(--fig-green-bg); }
 .themed-figure [fill="#FFCCCC"] { fill:var(--fig-rose-bg); }
+/* Blue and pale fills of the CircusMC tools picture; their strokes are mapped above. */
+.themed-figure [fill="#4169A8"] { fill:var(--fig-blue); }
+.themed-figure [fill="#CBD5E1"] { fill:var(--fig-frame); }
 /* The author's formal analysis loop diagrams keep their authored dusk palette in both themes.
    White is the only authored colour that collides with the shared mapping, so pin it here;
    this selector has the same specificity as the dark-theme blocks above and comes later. */

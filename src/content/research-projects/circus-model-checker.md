@@ -4,6 +4,8 @@ title: Circus Model Checking & Refinement
 summary: Model checking and refinement verification for Circus, the state-rich process algebra combining Z and CSP.
 status: In progress
 resources:
+  - label: "Related post: CircusMC, four tools, one question"
+    url: /posts/circusmc-three-locks/
   - label: "Related post: Steam boiler control, an animated Circus model"
     url: /posts/steam-boiler-circus-animation/
 order: 5

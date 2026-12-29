@@ -1,5 +1,20 @@
 [
   {
+    "id": "circusmc-three-locks",
+    "title": "CircusMC: four tools, one question: what can happen next?",
+    "date": "2026-12-28",
+    "dateLabel": "28 December 2026",
+    "summary": "Small locks, explored with CircusMC's animator, model checker, graph export and refinement checker.",
+    "sameDayOrder": 1,
+    "math": false,
+    "sourcePath": "posts/202612-CircusMC_lock_demo/readme.md",
+    "sourceSha256": "96ac13c7896c1b5cf87bd091ca81c29d42ba8103294d2e2fb4a98ee0a0a3d346",
+    "thumbnail": "/posts/202612-CircusMC_lock_demo/four-tools.svg",
+    "thumbnailAlt": "The four CircusMC tools: animator, model checker, graph export and refinement",
+    "thumbnailSource": "posts/202612-CircusMC_lock_demo/four-tools.svg",
+    "body": "<figure><img src=\"/posts/202612-CircusMC_lock_demo/four-tools.svg\" alt=\"Four small drawings. In the first state graph, one path is marked. In the second, every circle is filled. In the third, every circle and arrow is drawn. The fourth shows the small graph of a specification beside the larger graph of a lock.\"></figure><p>Two programs share a printer and must never both be inside.\n<strong><a href=\"circusmc-three-locks.html\">Open the interactive page</a></strong> to try it.</p>\n<ul>\n<li><strong>Look, then take</strong>: broken, both programs get inside.</li>\n<li><strong>Take, then look</strong>: stuck, each waits for the other.</li>\n<li><strong>Look and take in one step</strong>: holds, in all 33 configurations.</li>\n</ul>\n<p>A last part compares four more locks with a specification, and shows what a traces\ncheck misses.</p>\n<p>The page runs its own small copy of the step rules. Its results match CircusMC's recorded\noutput for these models.</p>\n<p>CircusMC is part of my work on\n<a href=\"/research-projects/circus-model-checker/\">Circus model checking and refinement</a>.</p>\n"
+  },
+  {
     "id": "steam-boiler-circus-animation",
     "title": "Steam boiler control: an animated Circus model",
     "date": "2026-12-28",

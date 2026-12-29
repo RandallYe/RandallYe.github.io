@@ -1,7 +1,7 @@
 // Render the authored Markdown posts into the validated posts data. The source folders under
 // `posts/` are not published: the rendered body lives in posts.json, SVG figures are inlined
 // from `posts/` at build time and PNG figures are bundled as hashed assets
-// (src/lib/post-figures.ts). Only a post's `animation`, a self-contained page that it embeds, is
+// (src/lib/post-figures.ts). Only a post's `animation`, a self-contained page that it embeds or links to, is
 // published as a file: a generated copy goes to `public/posts/<id>/`.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -85,6 +85,22 @@ export const MARKDOWN_POSTS = [
     // Embedded by the post through a relative <iframe>, so the copy sits beside the post's page.
     animation: 'steam_boiler_story.html',
   },
+  {
+    id: 'circusmc-three-locks',
+    dir: 'posts/202612-CircusMC_lock_demo/',
+    file: 'readme.md',
+    date: '2026-12-28',
+    dateLabel: '28 December 2026',
+    // Published after the steam boiler post of the same date.
+    sameDayOrder: 1,
+    math: false,
+    figures: 1,
+    thumbnail: { file: 'four-tools.svg', alt: 'The four CircusMC tools: animator, model checker, graph export and refinement' },
+    // A long interactive article, so the post links to it instead of embedding it. Its fonts
+    // (Literata, and CircusMC Mono, a renamed subset of IBM Plex Mono) are inside the page; their licences are kept beside the copy.
+    animation: 'circusmc-three-locks.html',
+    embeddedFonts: true,
+  },
 ];
 
 // Barlow for the animation, which names it through Google Fonts. The site loads no remote fonts, so
@@ -100,12 +116,24 @@ export const ANIMATION_FONTS = [
 
 // The published copy of a post's animation: the author's page with its Google Fonts stylesheet
 // replaced by the local files. Their URLs are relative, so they work under any base. Any other
-// remote URL is an error.
-export function publishedAnimation(html) {
-  const fonts = /<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/[^"]*">\n/g;
-  if ((html.match(fonts) ?? []).length !== 1) throw new Error('Expected exactly one Google Fonts stylesheet link in the animation');
-  const faces = ANIMATION_FONTS.map(({ family, weight, file }) => `@font-face{font-family:"${family}";font-weight:${weight};font-display:swap;src:url(fonts/${file}) format("woff2")}\n`).join('');
-  const page = html.replace(fonts, `<style>\n${faces}</style>\n`);
+// remote URL is an error. With `embeddedFonts` the page carries its fonts as data: URLs and is
+// published unchanged.
+export function publishedAnimation(html, { embeddedFonts = false } = {}) {
+  let page = html;
+  if (embeddedFonts) {
+    if (html.includes('fonts.googleapis.com')) throw new Error('An animation with embedded fonts must not link to Google Fonts');
+    const faces = html.match(/@font-face\s*\{[^}]*\}/g) ?? [];
+    const embedded = face => {
+      const urls = [...face.matchAll(/url\(\s*["']?([^)]*)/g)].map(match => match[1]);
+      return urls.length > 0 && urls.every(url => url.startsWith('data:'));
+    };
+    if (!faces.length || !faces.every(embedded)) throw new Error('Expected every @font-face in the animation to embed its font');
+  } else {
+    const fonts = /<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/[^"]*">\n/g;
+    if ((html.match(fonts) ?? []).length !== 1) throw new Error('Expected exactly one Google Fonts stylesheet link in the animation');
+    const faces = ANIMATION_FONTS.map(({ family, weight, file }) => `@font-face{font-family:"${family}";font-weight:${weight};font-display:swap;src:url(fonts/${file}) format("woff2")}\n`).join('');
+    page = html.replace(fonts, `<style>\n${faces}</style>\n`);
+  }
   const remote = page.match(/(?:https?:)?\/\/[\w-]+\.[\w.-]+\//);
   if (remote) throw new Error(`The animation refers to a remote resource: ${remote[0]}`);
   return page;
@@ -295,7 +323,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (post.animation) {
       const target = new URL(`public/posts/${post.id}/`, root);
       mkdirSync(target, { recursive: true });
-      writeFileSync(new URL(post.animation, target), publishedAnimation(readFileSync(new URL(`${post.dir}${post.animation}`, root), 'utf8')));
+      writeFileSync(new URL(post.animation, target), publishedAnimation(readFileSync(new URL(`${post.dir}${post.animation}`, root), 'utf8'), post));
     }
   }
   posts.sort(newestFirst);
