@@ -81,8 +81,8 @@ export const MARKDOWN_POSTS = [
     date: '2026-12-28',
     dateLabel: '28 December 2026',
     math: false,
-    // A still from the animation leads the post and is its thumbnail.
-    figures: 1,
+    // A still from the animation is the thumbnail only; the post opens with the animation itself.
+    figures: 0,
     thumbnail: { file: 'steam-boiler-cycle-8.png', alt: 'Still from the animation: the boiler with its pumps, and the four processes' },
     // Embedded by the post through a relative <iframe>, so the copy sits beside the post's page.
     animation: 'steam_boiler_story.html',

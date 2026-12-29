@@ -236,7 +236,7 @@ test('the unified framework post is rebuilt from the author’s Markdown with it
   assert.ok(!typeset.includes('$') && !typeset.includes('katex-error'));
 });
 
-test('the steam boiler post leads with a still and embeds a published copy of its animation with local Barlow fonts', async () => {
+test('the steam boiler post embeds a published copy of its animation with local Barlow fonts', async () => {
   const { ANIMATION_FONTS, MARKDOWN_POSTS, buildPostRecord, internalLinks, publishedAnimation } = await import('./migrate-markdown-post.mjs');
   const posts = JSON.parse(read('src/data/posts.json'));
   const post = posts.find(post => post.id === 'steam-boiler-circus-animation');
@@ -248,19 +248,12 @@ test('the steam boiler post leads with a still and embeds a published copy of it
   assert.equal(post.dateLabel, '28 December 2026');
   assert.equal(post.title, 'Steam boiler control: an animated Circus model');
   assert.ok(post.summary.length > 40);
-  // The front matter and title are consumed, not rendered; a still from the animation leads the post.
-  const still = '/posts/202612-CircusMC_steam_boilder_animation/steam-boiler-cycle-8.png';
-  assert.match(post.body, /^<figure><img src="([^"]+)" alt="Still from the animation at the start of cycle 8\.[^"]+"><\/figure><p>This animation plays one run of a steam boiler control program/);
-  assert.ok(post.body.startsWith(`<figure><img src="${still}" `));
-  assert.equal(post.body.match(/<img\b/g).length, 1);
-  assert.equal(post.thumbnail, still);
+  // The front matter and title are consumed, not rendered.
+  assert.ok(post.body.startsWith('<p>This animation plays one run of a steam boiler control program'));
+  // A still from the animation is the thumbnail only; the post itself opens with the animation.
+  assert.ok(!/<img\b|<figure\b/.test(post.body));
+  assert.equal(post.thumbnail, '/posts/202612-CircusMC_steam_boilder_animation/steam-boiler-cycle-8.png');
   assert.equal(post.thumbnailAlt, 'Still from the animation: the boiler with its pumps, and the four processes');
-  // The values in its alt text are those of the recorded run. At the start of cycle 8 the page still
-  // shows the sensor reading and the failure of cycle 7.
-  const run = JSON.parse(read(`${config.dir}steam_boiler_story.html`).match(/id="run">([\s\S]*?)<\/script>/)[1]);
-  const [before8, cycle8] = run.rows.slice(6, 8);
-  assert.ok(post.body.includes(`The true water level is ${cycle8.true[0]}, the last sensor reading was ${before8.inp[3]} and the expected range is ${cycle8.limits.qc.join(' to ')}.`));
-  assert.deepEqual([before8.fail, cycle8.flow], [['pfail 3'], [true, true, false, true]]);
   assert.ok(!('resources' in post) && !('origin' in post));
   // One titled frame, addressed relative to /posts/<slug>/ so that it works under any base.
   const frames = [...post.body.matchAll(/<iframe\b[^>]*>/g)].map(([tag]) => tag);

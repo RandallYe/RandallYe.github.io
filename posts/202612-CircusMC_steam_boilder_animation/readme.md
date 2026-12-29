@@ -6,8 +6,6 @@ title: "Steam boiler control: an animated Circus model"
 
 *One run of a steam boiler control program specified in Circus, animated over 14 cycles and all five modes.*
 
-![Still from the animation at the start of cycle 8. Pumps 1, 2 and 4 pour into the boiler and pump 3 has failed. The true water level is 39, the last sensor reading was 34 and the expected range is 27 to 51. Beside the boiler are the Timer, Analyser, Controller and Reporter processes.](steam-boiler-cycle-8.png)
-
 This animation plays one run of a steam boiler control program, specified in
 **Circus**, a language that combines Z and CSP. It covers 14 cycles and all five modes:
 initialisation, normal, degraded, rescue and emergency stop.
