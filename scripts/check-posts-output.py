@@ -39,9 +39,10 @@ assert len(listing.images) == 3 and len(listing.figures) == 4, 'expected three l
 assert all(image.get('alt') and image.get('src', '').startswith(BASE) for image in listing.images)
 assert [figure.get('aria-label') for figure in listing.figures] == [TOOLS_ALT, 'The formal analysis loop', 'Figure 1. From current strands to continuous assurance', 'Figure 1. The detailed QANAD framework']
 assert all(figure.get('role') == 'img' for figure in listing.figures)
-# The unified framework post's PNG diagram is its listing thumbnail, bundled rather than published under posts/.
+# The steam boiler still and the unified framework diagram are PNG thumbnails, bundled rather than published under posts/.
 FRAMEWORK_ALT = 'Unified Formal Methods Framework: From Consensus Theory to Implementation'
-assert [image.get('alt') for image in listing.bundled] == [FRAMEWORK_ALT], listing.bundled
+STILL_ALT = 'Still from the animation: the boiler with its pumps, and the four processes'
+assert [image.get('alt') for image in listing.bundled] == [STILL_ALT, FRAMEWORK_ALT], listing.bundled
 assert all((ROOT / image['src'][len(BASE):]).is_file() for image in listing.bundled)
 # Markdown-post folders are not published: figures are inlined, and the framework PDF is not retained.
 for folder in ['202612-CircusMC_lock_demo', '202612-CircusMC_steam_boilder_animation', 'Iterated_analysis_of_code_with_formal', 'Unified_formal_framework_for_blockchain', 'formal_AI_workflow', 'qanad_review_timeline']:
@@ -78,7 +79,15 @@ for slug in ['circusmc-three-locks', 'steam-boiler-circus-animation', 'unified-f
         assert not re.search(r'deviation|README|\bD\d{2}\b', published.read_text()), 'the list of deviations is not published'
         project = BASE + 'research-projects/circus-model-checker/'
         assert project in page.links and BASE + f'posts/{slug}/' in Page(ROOT / 'research-projects/circus-model-checker/index.html').links
-        assert not page.images and not page.figures and not page.bundled and page.math == 0
+        # A still from the animation leads the article as a bundled, sized, eagerly loaded image.
+        article = text.split('<article class="post-body"', 1)[1].split('</article>', 1)[0]
+        assert not page.images and not page.figures and len(page.bundled) == 1 and page.math == 0
+        lead = page.bundled[0]
+        assert re.match(r'^[^>]*><figure><img src="' + re.escape(lead['src']) + '"', article), 'the still should lead the article'
+        assert re.fullmatch(re.escape(BASE) + r'_astro/steam-boiler-cycle-8\.[\w-]+\.png', lead['src']), lead['src']
+        assert (ROOT / lead['src'][len(BASE):]).is_file()
+        assert lead.get('alt', '').startswith('Still from the animation at the start of cycle 8.') and lead.get('width') == '1909' and lead.get('height') == '868'
+        assert lead.get('decoding') == 'async' and 'loading' not in lead
         assert '28 December 2026' in text and 'Working notes — technical review' not in text
     if slug == 'circusmc-three-locks':
         text = path.read_text()
@@ -229,4 +238,4 @@ assert listing.links.index(latest) < listing.links.index(boiler) < listing.links
 assert qanad in Page(ROOT / 'news/index.html').links and qanad in Page(ROOT / 'publications/index.html').links
 for project in ['csp-agda-interaction-trees', 'cardano-network-csp', 'cardano-trace-verifier', 'cardano-connection-manager']:
     assert ai in Page(ROOT / f'research-projects/{project}/index.html').links, project
-print(f'Post output checks passed at {BASE}: nine posts, the theme-aware CircusMC locks picture, interactive page, font licences and project links, the steam boiler animation page, frame, local fonts and project links, the QANAD timeline, framework figure, thumbnail and links, inline theme-aware SVG figures and thumbnails (no published Markdown-post folders), the CircusMC locks post as the homepage latest post, the bundled PNG lead figure and thumbnail of the unified framework post, Ongoing work further reading, news and ongoing-work links, original figures/references, native MathML and archive exclusions.')
+print(f'Post output checks passed at {BASE}: nine posts, the theme-aware CircusMC locks picture, interactive page, font licences and project links, the steam boiler still, thumbnail, animation page, frame, local fonts and project links, the QANAD timeline, framework figure, thumbnail and links, inline theme-aware SVG figures and thumbnails (no published Markdown-post folders), the CircusMC locks post as the homepage latest post, the bundled PNG lead figure and thumbnail of the unified framework post, Ongoing work further reading, news and ongoing-work links, original figures/references, native MathML and archive exclusions.')
