@@ -95,10 +95,6 @@ details{margin-top:18px}summary{cursor:pointer;min-height:44px;line-height:44px;
 <p><b>The boiler is simulated</b> in steps of a tenth of a second by a Python program that shares no code with the <span class="nb">C++</span> program. The demand for steam changes at random. Water comes five seconds after the order to start a pump. Each message comes up to 0.45 seconds early or late.</p>
 <p>These are eleven recorded runs. They show how the program behaves, and are no proof for other runs. How the C++ code follows from the Circus model is a separate refinement argument with machine-checked steps. Another page, <span class="nb">steam_boiler_story.html</span>, shows the four processes inside the model.</p>
 <p><small id="cons"></small></p>
-<h3>Make your own run</h3>
-<p>From the main folder of the repository. The first command prints a run with a blocked pump as a table, the second one uses the clock of the computer.</p>
-<pre>python3 scripts/steam-boiler/simulator.py --fault pfail3:blocked@8+2
-python3 scripts/steam-boiler/simulator.py --clock real --cycles 12 --jitter 0.3</pre>
 <details><summary>All lines of the chosen run</summary><pre id="log"></pre></details>
 </div></section>
 

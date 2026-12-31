@@ -325,6 +325,8 @@ test('the C++ steam boiler post embeds its recorded runs and quotes what the pag
   // The post says "eleven recorded runs". The thumbnail shows the ninth message of the run with pump 3 blocked.
   const { runs } = JSON.parse(read(`${config.dir}${config.animation}`).match(/<script type="application\/json" id="data">([\s\S]*?)<\/script>/)[1]);
   assert.equal(Object.keys(runs).length, 11);
+  // The commands for the project's repository are not published, since the site does not link to it.
+  assert.ok(!/python3|repository/.test(read(`${config.dir}${config.animation}`)));
   assert.ok(post.body.includes('eleven recorded runs'));
   assert.match(runs['pump-blocked'].cycles[8].report, /^report 9 mode=degraded .*pump_failures=pfail3 /);
   // The Timer example: following the program's rule gives the six rows of the table, and then the first one again.
