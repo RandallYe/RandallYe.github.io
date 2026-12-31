@@ -39,39 +39,45 @@ assert len(listing.images) == 3 and len(listing.figures) == 4, 'expected three l
 assert all(image.get('alt') and image.get('src', '').startswith(BASE) for image in listing.images)
 assert [figure.get('aria-label') for figure in listing.figures] == [TOOLS_ALT, 'The formal analysis loop', 'Figure 1. From current strands to continuous assurance', 'Figure 1. The detailed QANAD framework']
 assert all(figure.get('role') == 'img' for figure in listing.figures)
-# The steam boiler still and the unified framework diagram are PNG thumbnails, bundled rather than published under posts/.
+# The two steam boiler stills and the unified framework diagram are PNG thumbnails, bundled rather than published under posts/.
 FRAMEWORK_ALT = 'Unified Formal Methods Framework: From Consensus Theory to Implementation'
 STILL_ALT = 'Still from the animation: the boiler with its pumps, and the four processes'
-assert [image.get('alt') for image in listing.bundled] == [STILL_ALT, FRAMEWORK_ALT], listing.bundled
+CONTROL_ALT = 'Still from the page: pump 3 is blocked, and the C++ program reports that it has failed'
+assert [image.get('alt') for image in listing.bundled] == [CONTROL_ALT, STILL_ALT, FRAMEWORK_ALT], listing.bundled
 assert all((ROOT / image['src'][len(BASE):]).is_file() for image in listing.bundled)
 # Markdown-post folders are not published: figures are inlined, and the framework PDF is not retained.
-for folder in ['202612-CircusMC_lock_demo', '202612-CircusMC_steam_boilder_animation', 'Iterated_analysis_of_code_with_formal', 'Unified_formal_framework_for_blockchain', 'formal_AI_workflow', 'qanad_review_timeline']:
+for folder in ['202612-CircusMC_lock_demo', '202612-CircusMC_steam_boilder_animation', '20261231-CircusMC_steam_boilder_control', 'Iterated_analysis_of_code_with_formal', 'Unified_formal_framework_for_blockchain', 'formal_AI_workflow', 'qanad_review_timeline']:
     assert not (ROOT / 'posts' / folder).exists(), folder
 assert not list(ROOT.rglob('detailed_framework.*')), 'the framework PDF/SVG must not be published'
 assert not any('/posts/formal_AI_workflow/' in image.get('src', '') for image in listing.images)
-for slug in ['circusmc-three-locks', 'steam-boiler-circus-animation', 'unified-formal-framework-for-blockchain', 'formal-analysis-loop', 'temporal-logic', 'steady-state-probabilities', 'sefm-datamod-report', 'ai-formal-software-engineering', 'qanad-review-timeline']:
+# The posts that embed a page of their own, published beside them: file, frame title, first words of the post, date.
+EMBEDDED = {
+    'steam-boiler-circus-animation': ('steam_boiler_story.html', 'Animated run of the steam boiler model', r'This animation plays one run', '28 December 2026'),
+    'steam-boiler-circus-to-cpp': ('steam_boiler_control.html', 'The C++ control program with a simulated steam boiler', r'An <a [^>]*>earlier post</a> animated a', '31 December 2026'),
+}
+for slug in ['steam-boiler-circus-to-cpp', 'circusmc-three-locks', 'steam-boiler-circus-animation', 'unified-formal-framework-for-blockchain', 'formal-analysis-loop', 'temporal-logic', 'steady-state-probabilities', 'sefm-datamod-report', 'ai-formal-software-engineering', 'qanad-review-timeline']:
     assert BASE + f'posts/{slug}/' in listing.links
     path = ROOT / f'posts/{slug}/index.html'
     page = Page(path)
-    assert (page.images or page.figures or slug in ('qanad-review-timeline', 'unified-formal-framework-for-blockchain', 'steam-boiler-circus-animation')) and all(image.get('alt') for image in page.images)
+    assert (page.images or page.figures or slug in ('qanad-review-timeline', 'unified-formal-framework-for-blockchain', *EMBEDDED)) and all(image.get('alt') for image in page.images)
     assert len(page.ids) == len(set(page.ids)), f'{slug}: duplicate IDs'
     if slug == 'sefm-datamod-report':
         assert len(page.images) == 6
         assert all(image['src'].startswith(BASE + 'posts/SEFM_DataMod/') for image in page.images)
         assert 'https://arxiv.org/abs/2410.00676' in page.links
         assert 'https://arxiv.org/abs/2411.03943' in page.links
-    # Only the steam boiler post embeds a page: its own animation, published beside it.
-    assert len(page.frames) == (slug == 'steam-boiler-circus-animation'), f'{slug}: unexpected iframe'
-    if slug == 'steam-boiler-circus-animation':
+    assert len(page.frames) == (slug in EMBEDDED), f'{slug}: unexpected iframe'
+    if slug in EMBEDDED:
+        file, frame_title, opening, date = EMBEDDED[slug]
         text = path.read_text()
         frame = page.frames[0]
-        assert frame.get('title') == 'Animated run of the steam boiler model' and frame.get('loading') == 'lazy'
-        assert urljoin(BASE + f'posts/{slug}/', frame['src']) == BASE + f'posts/{slug}/steam_boiler_story.html'
-        assert frame['src'] in page.links, 'the animation should also open on its own page'
-        published = ROOT / 'posts' / slug / 'steam_boiler_story.html'
+        assert frame.get('title') == frame_title and frame.get('loading') == 'lazy'
+        assert urljoin(BASE + f'posts/{slug}/', frame['src']) == BASE + f'posts/{slug}/{file}'
+        assert frame['src'] in page.links, 'the embedded page should also open on its own'
+        published = ROOT / 'posts' / slug / file
         assert published.is_file()
-        assert published.read_bytes() == (ROOT.parent / 'public/posts' / slug / 'steam_boiler_story.html').read_bytes()
-        assert not re.search(r'(?:https?:)?//[\w-]+\.[\w.-]+/', published.read_text()), 'the animation must not load remote resources'
+        assert published.read_bytes() == (ROOT.parent / 'public/posts' / slug / file).read_bytes()
+        assert not re.search(r'(?:https?:)?//[\w-]+\.[\w.-]+/', published.read_text()), 'the embedded page must not load remote resources'
         # Barlow is served from beside the page; every font it names exists and none is unused.
         fonts = re.findall(r'url\((fonts/[\w.-]+\.woff2)\)', published.read_text())
         assert len(fonts) == 5 and all((published.parent / font).is_file() for font in fonts), fonts
@@ -79,11 +85,11 @@ for slug in ['circusmc-three-locks', 'steam-boiler-circus-animation', 'unified-f
         assert not re.search(r'deviation|README|\bD\d{2}\b', published.read_text()), 'the list of deviations is not published'
         project = BASE + 'research-projects/circus-model-checker/'
         assert project in page.links and BASE + f'posts/{slug}/' in Page(ROOT / 'research-projects/circus-model-checker/index.html').links
-        # The still from the animation is only the thumbnail on the Posts list, not part of the post.
+        # The still from the page is only a thumbnail, not part of the post.
         article = text.split('<article class="post-body"', 1)[1].split('</article>', 1)[0]
         assert not page.images and not page.figures and not page.bundled and page.math == 0
-        assert '<img' not in article and re.match(r'^[^>]*>\s*<p>This animation plays one run', article), 'the post should open with its first paragraph'
-        assert '28 December 2026' in text and 'Working notes — technical review' not in text
+        assert '<img' not in article and re.match(r'^[^>]*>\s*<p>' + opening, article), 'the post should open with its first paragraph'
+        assert date in text and 'Working notes — technical review' not in text
     if slug == 'circusmc-three-locks':
         text = path.read_text()
         article = text.split('<article class="post-body"', 1)[1].split('</article>', 1)[0]
@@ -212,7 +218,8 @@ assert alias.exists()
 redirect_page = Page(alias)
 redirect = next((href for href in redirect_page.links if 'sefm-datamod-report' in href), None)
 assert redirect and urljoin(BASE + 'Posts/SEFM_DataMod/cheddar_updates.html', redirect) == BASE + 'posts/sefm-datamod-report/'
-latest = BASE + 'posts/circusmc-three-locks/'
+latest = BASE + 'posts/steam-boiler-circus-to-cpp/'
+locks = BASE + 'posts/circusmc-three-locks/'
 boiler = BASE + 'posts/steam-boiler-circus-animation/'
 framework = BASE + 'posts/unified-formal-framework-for-blockchain/'
 loop = BASE + 'posts/formal-analysis-loop/'
@@ -222,15 +229,15 @@ home_text = (ROOT / 'index.html').read_text()
 assert BASE + 'posts/' in home.links and 'id="latest-post"' in home_text, 'home page should feature the latest post'
 # The latest post's picture is the only post figure on the homepage.
 latest_card = home_text.split('id="latest-post"', 1)[1].split('</section>', 1)[0]
-assert not home.bundled and not home.frames and [figure.get('aria-label') for figure in home.figures] == [TOOLS_ALT], home.figures
-assert '<img' not in latest_card and latest_card.count('<svg class="themed-figure"') == 1 and 'visual-entry-figure' in latest_card and 'visual-entry-text' not in latest_card
+assert not home.figures and not home.frames and [image.get('alt') for image in home.bundled] == [CONTROL_ALT], home.bundled
+assert '<svg' not in latest_card and latest_card.count('<img class="visual-entry-image"') == 1 and 'visual-entry-text' not in latest_card
 assert len(home.ids) == len(set(home.ids)), 'home: duplicate IDs'
 # The AI post leaves the homepage card but stays the newest AI-related entry in the list and in news.
 assert ai in Page(ROOT / 'news/index.html').links
 qanad = BASE + 'posts/qanad-review-timeline/'
-assert latest in home.links and boiler not in home.links and framework not in home.links and loop not in home.links and ai not in home.links and qanad not in home.links
-assert listing.links.index(latest) < listing.links.index(boiler) < listing.links.index(framework) < listing.links.index(loop) < listing.links.index(ai) < listing.links.index(qanad)
+assert latest in home.links and locks not in home.links and boiler not in home.links and framework not in home.links and loop not in home.links and ai not in home.links and qanad not in home.links
+assert listing.links.index(latest) < listing.links.index(locks) < listing.links.index(boiler) < listing.links.index(framework) < listing.links.index(loop) < listing.links.index(ai) < listing.links.index(qanad)
 assert qanad in Page(ROOT / 'news/index.html').links and qanad in Page(ROOT / 'publications/index.html').links
 for project in ['csp-agda-interaction-trees', 'cardano-network-csp', 'cardano-trace-verifier', 'cardano-connection-manager']:
     assert ai in Page(ROOT / f'research-projects/{project}/index.html').links, project
-print(f'Post output checks passed at {BASE}: nine posts, the theme-aware CircusMC locks picture, interactive page, font licences and project links, the steam boiler thumbnail, animation page, frame, local fonts and project links, the QANAD timeline, framework figure, thumbnail and links, inline theme-aware SVG figures and thumbnails (no published Markdown-post folders), the CircusMC locks post as the homepage latest post, the bundled PNG lead figure and thumbnail of the unified framework post, Ongoing work further reading, news and ongoing-work links, original figures/references, native MathML and archive exclusions.')
+print(f'Post output checks passed at {BASE}: ten posts, the theme-aware CircusMC locks picture, interactive page, font licences and project links, the thumbnail, embedded page, frame, local fonts and project links of both steam boiler posts, the QANAD timeline, framework figure, thumbnail and links, inline theme-aware SVG figures and thumbnails (no published Markdown-post folders), the C++ steam boiler post as the homepage latest post, the bundled PNG lead figure and thumbnail of the unified framework post, Ongoing work further reading, news and ongoing-work links, original figures/references, native MathML and archive exclusions.')

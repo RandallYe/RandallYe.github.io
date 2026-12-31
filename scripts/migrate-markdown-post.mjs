@@ -103,6 +103,18 @@ export const MARKDOWN_POSTS = [
     animation: 'circusmc-three-locks.html',
     embeddedFonts: true,
   },
+  {
+    id: 'steam-boiler-circus-to-cpp',
+    dir: 'posts/20261231-CircusMC_steam_boilder_control/',
+    file: 'readme.md',
+    date: '2026-12-31',
+    dateLabel: '31 December 2026',
+    math: false,
+    // As for the animation post: a still is the thumbnail only, and the post embeds the page itself.
+    figures: 0,
+    thumbnail: { file: 'steam-boiler-message-9.png', alt: 'Still from the page: pump 3 is blocked, and the C++ program reports that it has failed' },
+    animation: 'steam_boiler_control.html',
+  },
 ];
 
 // Barlow for the animation, which names it through Google Fonts. The site loads no remote fonts, so
